@@ -1,8 +1,10 @@
 {
-  "app": "starter",
-  "name": "NeoCloud starter",
+  "app": "todos",
+  "name": "Todos template verification",
   "version": "0.0.0-dev",
-  "description": "A minimal NeoCloud HTTP application.",
+  "description": "Starter smoke test for NEOC-581.",
   "entry": "main.luau",
-  "apis": ["neocloud:http"]
+  "apis": [
+    "neocloud:http"
+  ]
 }
