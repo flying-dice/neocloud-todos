@@ -280,6 +280,16 @@ function newList() {
     }],
   });
   dialog.open();
+  const nameField = dialog.el.querySelector('[name="list-name"]');
+  const submit = dialog.el.querySelector(".dialog-button:last-child");
+  const syncSubmit = () => {
+    const disabled = !nameField.value.trim();
+    submit.disabled = disabled;
+    submit.classList.toggle("disabled", disabled);
+    submit.setAttribute("aria-disabled", String(disabled));
+  };
+  nameField.addEventListener("input", syncSubmit);
+  syncSubmit();
 }
 function showDue() {
   const todo = currentTodo();
