@@ -19,11 +19,11 @@ const one = selector => document.querySelector(selector);
 
 const listPage = `<div class="page" data-name="lists">
   <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
-    <div class="left"><a class="link back">Back</a></div><div class="title">Lists</div>
+    <div class="left"><a href="#" class="link back">Back</a></div><div class="title">Lists</div>
   </div></div><div class="page-content lists-surface"></div></div>`;
 const todoPage = `<div class="page" data-name="todo">
   <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
-    <div class="left"><a class="link back">Back</a></div><div class="title">Todo</div>
+    <div class="left"><a href="#" class="link back">Back</a></div><div class="title">Todo</div>
   </div></div><div class="page-content detail-surface"></div></div>`;
 
 const f7 = new Framework7({
