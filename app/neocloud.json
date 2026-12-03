@@ -5,6 +5,28 @@
   "description": "Keep track of your todos with smart lists and lists of your own.",
   "entry": "main.luau",
   "apis": [
-    "neocloud:http"
-  ]
+    "neocloud:http",
+    "neocloud:sql",
+    "lib:unicode"
+  ],
+  "resource_allowlist": [
+    "kv://apps/registry"
+  ],
+  "exports": {
+    "tools_list_todos": {
+      "share": [
+        "agents"
+      ]
+    },
+    "tools_add_todo": {
+      "share": [
+        "agents"
+      ]
+    },
+    "tools_complete_todo": {
+      "share": [
+        "agents"
+      ]
+    }
+  }
 }

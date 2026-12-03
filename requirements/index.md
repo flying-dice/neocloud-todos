@@ -37,6 +37,8 @@ Grounded in a single read of the current app, done at the user's request, summar
 
 ## Designs
 
+- [Framework7 implementation and verification](designs/004-implementation.md)
+
 - [Agent todos](designs/001-agent-todos.md) (API proposal)
 - [Todos window for NeoCloud](designs/003-todos-os27.md) (current port design)
 - [Previous Todos window](designs/002-todos-window.md) (historical vOS design and [prototype](prototype/Todos.swift))
