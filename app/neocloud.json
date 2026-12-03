@@ -1,8 +1,8 @@
 {
   "app": "todos",
-  "name": "Todos template verification",
+  "name": "Todos",
   "version": "0.0.0-dev",
-  "description": "Starter smoke test for NEOC-581.",
+  "description": "Keep track of your todos with smart lists and lists of your own.",
   "entry": "main.luau",
   "apis": [
     "neocloud:http"
