@@ -25,4 +25,4 @@ The comparisons use the same todo titles, lists, selections and appearance. The 
 
 `python3 scripts/check_todos.py <node-url>` checks JSON validation, list and task changes, calendar days, idempotent completion, restoration and Undo. It creates a blank Personal list when no lists exist because the product keeps the last remaining list. Run it against a dedicated verification node or a fresh install.
 
-The iPhone browser check exercised list creation, capture, autosave, date selection, completion, deletion and Undo. A separate scratch application verified the authorized list, add and complete IPC exports and repeat completion.
+The iPhone browser check exercised list creation, capture, autosave, date selection, completion, deletion and Undo. A separate scratch application verified the authorized list, add and complete IPC exports and repeat completion. A compact browser regression check forced a save error, verified the draft survived Retry, and checked that external completion closed the detail.

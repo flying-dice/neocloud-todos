@@ -24,7 +24,10 @@ const listPage = `<div class="page" data-name="lists">
 const todoPage = `<div class="page" data-name="todo">
   <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
     <div class="left"><a href="#" class="link back">Back</a></div><div class="title">Todo</div>
-  </div></div><div class="page-content detail-surface"></div></div>`;
+  </div></div><div class="page-content">
+    <div class="retry-banner detail-retry" role="status"></div>
+    <section class="detail-surface" aria-label="Todo detail"></section>
+  </div></div>`;
 
 const f7 = new Framework7({
   el: "#app", theme: "ios", darkMode: "auto",
@@ -214,8 +217,12 @@ function render(forceDetail = false) {
   const lists = listsHTML();
   for (const el of all(".lists-surface")) el.innerHTML = lists;
 
-  const retry = one(".retry-banner");
-  retry.innerHTML = failure && received ? '<span>Changes didn’t save.</span><button class="button" data-action="retry">Retry</button>' : "";
+  const compactDetail = small.matches && view.router.currentRoute?.route?.path === "/todo/:id/";
+  for (const retry of all(".retry-banner")) {
+    const showRetry = Boolean(failure && received && retry.classList.contains("detail-retry") === compactDetail);
+    if (retry.hasChildNodes() === showRetry) continue;
+    retry.innerHTML = showRetry ? '<span>Changes didn’t save.</span><button class="button" data-action="retry">Retry</button>' : "";
+  }
   const todoRows = currentTodos();
   one(".todo-rows").innerHTML = !received
     ? `<div class="empty-todos">${failure ? '<h2>Todos Didn’t Load</h2><button class="button button-fill" data-action="retry">Try Again</button>' : '<div class="preloader" aria-label="Loading"></div>'}</div>`
