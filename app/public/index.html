@@ -3,66 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Todos</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/framework7@9.4.0/framework7-bundle.min.css">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./todos.css">
 </head>
 <body>
-  <div id="app">
-    <div class="panel panel-left panel-cover" id="list-panel">
-      <div class="view">
-        <div class="page">
-          <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner"><div class="title">Lists</div></div></div>
-          <div class="page-content lists-surface"></div>
-        </div>
-      </div>
-    </div>
-    <div class="view view-main" id="main-view">
-      <div class="page" data-name="board">
-        <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
-          <div class="left"><button class="button button-tonal button-round lists-control" data-action="show-lists">Lists</button></div>
-          <div class="title nav-scope">Today</div>
-          <div class="right list-actions"></div>
-        </div></div>
-        <div class="page-content board-page">
-          <main class="board">
-            <aside class="lists-surface sidebar" aria-label="Lists"></aside>
-            <section class="todos" aria-label="Todos">
-              <h1 class="block-title block-title-large current-list">Today</h1>
-              <div class="retry-banner" role="status"></div>
-              <div class="todo-rows"></div>
-              <div class="composer">
-                <div class="undo" role="status"></div>
-                <form id="composer-form" class="list list-strong-ios list-outline-ios">
-                  <ul><li class="item-content item-input">
-                    <div class="item-inner"><div class="item-input-wrap"><input name="title" type="text" autocomplete="off" aria-label="New todo"></div></div>
-                    <button type="submit" class="button button-fill button-round add-button" aria-label="Add todo" disabled>↑</button>
-                  </li></ul>
-                  <div class="block-footer composer-error" role="alert"></div>
-                </form>
-              </div>
-            </section>
-            <aside class="detail-surface inspector" aria-label="Todo detail"></aside>
-          </main>
-        </div>
-      </div>
-    </div>
-    <div class="sheet-modal due-sheet" id="due-sheet">
-      <div class="toolbar"><div class="toolbar-inner">
-        <button class="link sheet-close">Cancel</button><span>Due Day</span><button class="link" data-action="save-due">Save</button>
-      </div></div>
-      <div class="sheet-modal-inner"><div class="page-content">
-        <div class="list list-strong-ios list-inset-ios"><ul>
-          <li><button class="item-link item-content preset" data-days="0">Today</button></li>
-          <li><button class="item-link item-content preset" data-days="1">Tomorrow</button></li>
-          <li><button class="item-link item-content preset" data-days="7">Next Week</button></li>
-        </ul></div>
-        <div id="due-calendar"></div>
-        <div class="block"><button class="button color-red" data-action="clear-due">Clear Date</button></div>
-      </div></div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/framework7@9.4.0/framework7-bundle.min.js"></script>
+  <ui-window draws-system-chrome="false">
+    <main class="workspace" data-pane="board">
+      <nav class="pane library" aria-labelledby="lists-title">
+        <header class="pane-header">
+          <ui-button class="library-back" configuration="plain" image="chevron.backward" aria-label="Back" data-action="back"></ui-button>
+          <h2 id="lists-title" tabindex="-1">Lists</h2>
+        </header>
+        <div class="lists-surface scroll-area"></div>
+        <footer><ui-button configuration="plain" image="plus.circle" title="New List" data-action="new-list"></ui-button></footer>
+      </nav>
+      <section class="pane todos" aria-labelledby="board-title">
+        <header class="board-toolbar">
+          <ui-button class="lists-control" configuration="plain" image="sidebar.left" title="Lists" data-action="show-lists"></ui-button>
+          <ui-button class="list-actions" configuration="plain" image="ellipsis" aria-label="List actions" data-action="list-actions" hidden></ui-button>
+        </header>
+        <h1 id="board-title" class="current-list" tabindex="-1">Today</h1>
+        <div class="retry-banner" role="status"></div>
+        <div class="todo-rows scroll-area"></div>
+        <footer class="composer">
+          <div class="undo" role="status"></div>
+          <form id="composer-form" hidden>
+            <div class="capture"><input name="title" type="text" autocomplete="off" aria-label="New todo" aria-describedby="composer-error" placeholder="New todo">
+              <ui-button class="add-button" configuration="filled" image="arrow.up" aria-label="Add todo" data-action="add-todo" disabled></ui-button>
+            </div>
+            <div id="composer-error" class="field-error" role="alert"></div>
+          </form>
+        </footer>
+      </section>
+      <aside class="pane inspector" aria-label="Todo detail">
+        <header class="pane-header detail-header">
+          <ui-button class="detail-back" configuration="plain" image="chevron.backward" aria-label="Back" data-action="back"></ui-button>
+          <h2 id="detail-title" tabindex="-1">Todo</h2>
+        </header>
+        <div class="detail-retry retry-banner" role="status"></div>
+        <div class="detail-surface scroll-area"></div>
+      </aside>
+      <button class="scrim" data-action="back" aria-label="Close lists" tabindex="-1"></button>
+      <div class="sr-only" role="status" id="announcement"></div>
+    </main>
+    <dialog aria-labelledby="dialog-title" id="sheet"></dialog>
+  </ui-window>
   <script type="module" src="./todos.js"></script>
 </body>
 </html>

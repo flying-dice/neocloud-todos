@@ -7,7 +7,7 @@
   "apis": [
     "neocloud:http",
     "neocloud:sql",
-    "lib:unicode"
+    "@neoc/unicode"
   ],
   "resource_allowlist": [
     "kv://apps/registry"

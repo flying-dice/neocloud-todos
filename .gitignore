@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 dist/
+node_modules/
 *.tar.gz
 .env
 .env.*

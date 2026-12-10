@@ -102,7 +102,9 @@ The prototype covers the design's interactions with local data and fixture error
 | Retry, draft retention and live-board changes needed explicit handoff criteria. | **Reviewed, documented.** See [Host events and failed saves](#host-events-and-failed-saves). |
 | Keyboard-open minimum size, focus return and assistive announcements required verification. | The minimum composer passed the keyboard-open simulator test. Validation, deletion and Undo post accessibility announcements. Manual VoiceOver, focus return and hardware-keyboard passes remain open for the Framework7 verification. |
 
-## Handoff
+## Original Framework7 handoff
+
+The [Fleet UIKit implementation requirements](005-uikit-lit.md) carry this layout and its interaction criteria forward and identify the components used by the current app.
 
 | Width in CSS pixels | Framework7 v9 layout | Navigation |
 | --- | --- | --- |
