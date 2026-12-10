@@ -364,6 +364,22 @@ function save(id, data, stamp) {
   });
   return saveQueue;
 }
+async function finishEditsBeforeDelete(id) {
+  const editAtClick = pending.get(id);
+  if (editAtClick === undefined) return true;
+  // An edit that the server has already started can still change what Undo restores.
+  await saveQueue;
+  if (failure && retryEdit === id && pending.get(id) === editAtClick) return false;
+  while (pending.has(id)) {
+    const stamp = pending.get(id);
+    const data = drafts.get(id);
+    if (Object.values(validation(data)).some(Boolean)) break;
+    clearTimeout(saveTimers.get(id));
+    await save(id,data,stamp);
+    if (pending.get(id) === stamp) return false;
+  }
+  return true;
+}
 document.addEventListener("input", event => {
   const el = event.target;
   if (el === composer) {
@@ -495,13 +511,19 @@ async function activate(button) {
       const item = currentTodo();
       if (!item) break;
       button.disabled = true;
+      if (!await finishEditsBeforeDelete(item.id)) {
+        button.disabled = false;
+        break;
+      }
       await change(`todos/${item.id}`,"DELETE",undefined,result => {
         pending.delete(item.id); drafts.delete(item.id); clearTimeout(saveTimers.get(item.id));
         clearUndo();
         undo = {token:result.undo,list:item.list,expires:Date.now() + 10000};
         undoTimer = setTimeout(tickUndo,10000);
-        closeDetail();
-        one("#board-title").focus();
+        if (selected === item.id) {
+          closeDetail();
+          one("#board-title").focus();
+        }
       });
       button.disabled = false;
       break;
