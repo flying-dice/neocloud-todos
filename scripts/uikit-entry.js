@@ -11,5 +11,8 @@ import flagSource from '@phosphor-icons/core/assets/fill/flag-fill.svg?raw';
 
 const flag = new DOMParser().parseFromString(flagSource, 'image/svg+xml').documentElement;
 UIImage.registerSymbols({
-  'flag.fill': { viewBox: flag.getAttribute('viewBox'), svg: flag.innerHTML },
+  'flag.fill': {
+    viewBox: flag.getAttribute('viewBox'),
+    svg: `<g fill="currentColor">${flag.innerHTML}</g>`,
+  },
 });
