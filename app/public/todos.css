@@ -85,7 +85,7 @@ h1, h2, h3, p { margin: 0; }
 .meta { font-size: 13px; color: var(--muted); }
 .date, .attribute .value { display: inline-flex; align-items: center; gap: 5px; }
 .flag { color: var(--ui-color-system-orange); }
-.overdue, .attribute .overdue { color: var(--danger); font-weight: 650; }
+.overdue, .attribute .value.overdue { color: var(--danger); font-weight: 650; }
 .composer { padding: 9px 13px; }
 .composer:has(form[hidden]):has(.undo:empty) { display: none; }
 .capture { display: flex; align-items: center; gap: 8px; }

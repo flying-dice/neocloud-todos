@@ -196,7 +196,7 @@ function todoHTML(todo) {
   return `<li class="task-row" data-selected="${selected === todo.id}">
     <button class="todo-check" data-toggle="${todo.id}" role="checkbox" aria-checked="${Boolean(todo.completed)}"
       aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(title)}"><span class="check-ring">${todo.completed ? icon("checkmark",13) : ""}</span></button>
-    <button class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}" aria-label="${escapeText([title,...flags].join(", "))}">
+    <button class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}" aria-current="${selected === todo.id}" aria-label="${escapeText([title,...flags].join(", "))}">
       <span class="task-content"><span class="task-title">${escapeText(title)}</span>
         ${showList && list ? `<span class="meta">${escapeText(list.name)}</span>` : ""}
         ${dueLabel ? `<span class="meta date ${overdue ? "overdue" : ""}">${icon(overdue ? "clock" : "calendar",13)} ${escapeText(dueLabel)}</span>` : ""}
@@ -250,6 +250,7 @@ function renderDetail() {
   }
   const date = el.querySelector('[data-action="due"] .value');
   const overdue = !todo.completed && data.due && data.due < day;
+  date.parentElement.setAttribute("aria-label", `Due, ${overdue ? "overdue " : ""}${labelFor(data.due)}`);
   replaceContent(date, `${overdue ? icon("clock",14) : ""}${escapeText(labelFor(data.due))} ${icon("chevron.forward",11)}`);
   date.classList.toggle("overdue", Boolean(overdue));
   el.querySelector('[data-field="flagged"]').isOn = Boolean(data.flagged);
@@ -516,6 +517,7 @@ document.addEventListener("click",event => {
   const button = event.target.closest("button");
   if (button) activate(button);
   else if (event.detail === 0 && event.target.matches("ui-button")) activate(event.target);
+  else if (event.detail === 0 && event.target.matches('[data-field="flagged"]')) stage("flagged", !event.target.isOn);
 });
 document.addEventListener("primaryActionTriggered",event => {
   if (event.target.matches("ui-button")) activate(event.target);
