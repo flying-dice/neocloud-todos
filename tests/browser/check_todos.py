@@ -236,6 +236,34 @@ class BrowserChecks(unittest.TestCase):
         expect(notes).to_have_value("Finish the amended checklist")
         expect(flag).to_be_checked()
 
+    def test_delete_and_undo_preserve_the_last_typed_edit(self):
+        self.open("iphone")
+        self.row(REVIEW).click()
+        self.textbox("Notes").fill("Include the contacts before rollout.")
+        self.button("Delete Todo").click()
+        self.button("Undo Delete").click()
+        self.row(REVIEW).click()
+        expect(self.textbox("Notes")).to_have_value("Include the contacts before rollout.")
+        self.page.reload()
+        self.row(REVIEW).click()
+        expect(self.textbox("Notes")).to_have_value("Include the contacts before rollout.")
+
+    def test_refused_pending_edit_preserves_todo_during_delete(self):
+        self.open("iphone")
+        self.row(REVIEW).click()
+        self.board.fail = ("PUT", "todos/2")
+        self.textbox("Notes").fill("Reschedule the review.")
+        self.button("Delete Todo").click()
+        expect(self.button("Retry")).to_be_visible()
+        expect(self.textbox("Notes")).to_have_value("Reschedule the review.")
+        self.assertTrue(any(t["title"] == REVIEW for t in self.board.todos))
+        self.assertEqual(self.board.removed, {})
+        self.board.fail = None
+        with self.board_request("PUT", "todos/2", notes="Reschedule the review."):
+            self.button("Retry").click()
+        expect(self.button("Undo Delete")).not_to_be_visible()
+        self.assertTrue(any(t["title"] == REVIEW for t in self.board.todos))
+
     def test_list_creation_and_named_deletion(self):
         self.open()
         self.button(re.compile("New List$")).click()
