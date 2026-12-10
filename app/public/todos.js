@@ -4,7 +4,7 @@ const smart = [
   ["today", "Today", "calendar", "blue"],
   ["scheduled", "Scheduled", "clock", "red"],
   ["all", "All", "tray.fill", "purple"],
-  ["flagged", "Flagged", "bookmark.fill", "orange"],
+  ["flagged", "Flagged", "flag.fill", "orange"],
   ["completed", "Completed", "checkmark.circle", "green"],
 ];
 const colourNames = ["blue", "red", "orange", "yellow", "green", "purple", "brown"];
@@ -81,9 +81,10 @@ async function load(showError = true) {
     const fresh = await api("board");
     if (requestVersion !== loadVersion) return;
     board = fresh;
+    if (!received) failure = "";
     received = true;
     if (!smart.some(([key]) => key === scope) && !board.lists.some(list => String(list.id) === scope)) scope = "all";
-    if (selected !== null && !currentTodos().some(t => t.id === selected)) closeDetail();
+    reconcileSelection();
     if (undo && !board.lists.some(list => list.id === undo.list)) clearUndo();
     render();
   } catch (error) {
@@ -109,16 +110,19 @@ function showPane(next) {
 }
 function updatePanes() {
   one(".library").inert = !wide.matches && pane !== "lists";
-  one(".todos").inert = compact.matches && pane !== "board" || !compact.matches && !wide.matches && pane === "lists";
+  one(".todos").inert = compact.matches ? pane !== "board" : !wide.matches && pane === "lists";
   one(".inspector").inert = compact.matches && pane !== "detail" || !wide.matches && pane === "lists";
 }
+function reconcileSelection() {
+  if (selected !== null && !currentTodos().some(todo => todo.id === selected)) closeDetail();
+}
 function closeDetail() {
+  const returnToBoard = one(".inspector").contains(document.activeElement) ||
+    (dialogTodo !== null && sheet.open) || (compact.matches && pane === "detail");
   selected = null;
   if (dialogTodo !== null && sheet.open) sheet.close();
-  if (pane === "detail") {
-    showPane("board");
-    if (compact.matches) one("#board-title").focus();
-  }
+  if (pane === "detail") showPane("board");
+  if (returnToBoard) one("#board-title").focus();
 }
 async function change(path, method, data, onSuccess = () => {}) {
   try {
@@ -129,6 +133,7 @@ async function change(path, method, data, onSuccess = () => {}) {
     return true;
   } catch (error) {
     failure = error.message;
+    retryEdit = null;
     render();
     return false;
   }
@@ -187,7 +192,7 @@ function todoHTML(todo) {
   const title = todo.title;
   const showList = smart.some(([key]) => key === scope);
   const dueLabel = todo.due ? labelFor(todo.due) : "";
-  const flags = [showList && list?.name, overdue && "Overdue", dueLabel, todo.flagged && "flagged", todo.completed && "completed"].filter(Boolean);
+  const flags = [list?.name, overdue && "Overdue", dueLabel, todo.flagged && "flagged", todo.completed && "completed"].filter(Boolean);
   return `<li class="task-row" data-selected="${selected === todo.id}">
     <button class="todo-check" data-toggle="${todo.id}" role="checkbox" aria-checked="${Boolean(todo.completed)}"
       aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(title)}"><span class="check-ring">${todo.completed ? icon("checkmark",13) : ""}</span></button>
@@ -195,7 +200,7 @@ function todoHTML(todo) {
       <span class="task-content"><span class="task-title">${escapeText(title)}</span>
         ${showList && list ? `<span class="meta">${escapeText(list.name)}</span>` : ""}
         ${dueLabel ? `<span class="meta date ${overdue ? "overdue" : ""}">${icon(overdue ? "clock" : "calendar",13)} ${escapeText(dueLabel)}</span>` : ""}
-      </span>${todo.flagged ? `<span class="flag">${icon("bookmark.fill",16)}</span>` : ""}
+      </span>${todo.flagged ? `<span class="flag">${icon("flag.fill",16)}</span>` : ""}
     </button></li>`;
 }
 function emptyState(symbol, title, explanation = "", control = "") {
@@ -272,6 +277,7 @@ function selectScope(key) {
   scope = key;
   closeDetail();
   failure = "";
+  retryEdit = null;
   showPane("board");
   render();
   one("#board-title").focus();
@@ -336,7 +342,12 @@ function save(id, data, stamp) {
   saveQueue = saveQueue.then(async () => {
     if (pending.get(id) !== stamp) return;
     try {
-      await api(`todos/${id}`,"PUT",{title:data.title, notes:data.notes, due:data.due, flagged:data.flagged});
+      const result = await api(`todos/${id}`,"PUT",{title:data.title, notes:data.notes, due:data.due, flagged:data.flagged});
+      // A second field can change while the follow-up GET is in flight.
+      // Base that edit on the acknowledged row so it retains the first change.
+      const index = board.todos.findIndex(todo => todo.id === id);
+      const confirmed = result.todos.find(todo => todo.id === id);
+      if (index !== -1 && confirmed) board.todos[index] = confirmed;
       failure = "";
       if (pending.get(id) === stamp) {
         pending.delete(id);
@@ -529,6 +540,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 setInterval(() => { if (!document.hidden) load(false); },4000);
 setInterval(() => {
   const date = localDay();
-  if (day !== date) { day = date; render(); }
+  if (day !== date) { day = date; reconcileSelection(); render(); }
 },1000);
 load();
