@@ -1,6 +1,6 @@
 local http = require("neocloud:http")
 local sql = require("neocloud:sql")
-local unicode = require("lib:unicode")
+local unicode = require("@neoc/unicode")
 
 local colours = { blue = true, red = true, orange = true, yellow = true, green = true, purple = true, brown = true }
 local list_lock = "SELECT pg_advisory_xact_lock(hashtext(current_schema() || ':todo-lists'))"

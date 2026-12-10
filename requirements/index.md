@@ -37,7 +37,9 @@ Grounded in a single read of the current app, done at the user's request, summar
 
 ## Designs
 
-- [Framework7 implementation and verification](designs/004-implementation.md)
+- [Todos with the Fleet UIKit components](designs/005-uikit-lit.md) (current web design)
+
+- [Framework7 implementation and verification](designs/004-implementation.md) (previous web implementation)
 
 - [Agent todos](designs/001-agent-todos.md) (API proposal)
 - [Todos window for NeoCloud](designs/003-todos-os27.md) (current port design)
