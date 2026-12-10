@@ -21,3 +21,5 @@ The previews below show the packaged app running on NeoCloud with PostgreSQL and
 | Phone, light | [Design](images/todos-os27-iphone-inbox-light.png) | [Single pane](images/todos-fleet-iphone-light.png) |
 
 The [browser acceptance suite](../../tests/browser/README.md) exercises touch and keyboard input, pane changes, draft recovery, smart lists and board refresh. On a real node, the [API checks](../../scripts/check_todos.py) passed for calendar days, list validation, edits, completion, restoration, Undo and list deletion. A todo created through the browser survived reload, and completing it through the API closed its open editor on refresh.
+
+In the pinned kit, use the calendar arrows to change months and select a day. The calendar header advertises a year picker that currently has no action. Its month arrows measured 43 × 38 CSS pixels in the phone viewport. Physical iPad and VoiceOver verification remain open.
