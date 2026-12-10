@@ -1,48 +1,24 @@
+import "./uikit.js";
+
 const smart = [
-  ["today", "Today", "▦", "#005db5"],
-  ["scheduled", "Scheduled", "▤", "#a61730"],
-  ["all", "All", "▣", "#4b38a8"],
-  ["flagged", "Flagged", "⚑", "#914500"],
-  ["completed", "Completed", "✓", "#1e7042"],
+  ["today", "Today", "calendar", "blue"],
+  ["scheduled", "Scheduled", "clock", "red"],
+  ["all", "All", "tray.fill", "purple"],
+  ["flagged", "Flagged", "bookmark.fill", "orange"],
+  ["completed", "Completed", "checkmark.circle", "green"],
 ];
-const colours = {
-  blue: "#005db5", red: "#a61730", orange: "#9a4900", yellow: "#826200",
-  green: "#24703c", purple: "#68449c", brown: "#72533f",
-};
-const colourNames = Object.keys(colours);
-const small = matchMedia("(max-width:699px)");
+const colourNames = ["blue", "red", "orange", "yellow", "green", "purple", "brown"];
+const compact = matchMedia("(max-width:699px)");
+const wide = matchMedia("(min-width:900px)");
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
 ));
 const all = selector => [...document.querySelectorAll(selector)];
 const one = selector => document.querySelector(selector);
 
-const listPage = `<div class="page" data-name="lists">
-  <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
-    <div class="left"><a href="#" class="link back">Back</a></div><div class="title">Lists</div>
-  </div></div><div class="page-content lists-surface"></div></div>`;
-const todoPage = `<div class="page" data-name="todo">
-  <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
-    <div class="left"><a href="#" class="link back">Back</a></div><div class="title">Todo</div>
-  </div></div><div class="page-content">
-    <div class="retry-banner detail-retry" role="status"></div>
-    <section class="detail-surface" aria-label="Todo detail"></section>
-  </div></div>`;
-
-const f7 = new Framework7({
-  el: "#app", theme: "ios", darkMode: "auto",
-  routes: [
-    { path: "/lists/", content: listPage },
-    { path: "/todo/:id/", content: todoPage },
-  ],
-});
-const view = f7.views.create("#main-view", { url: "/" });
-const panel = f7.panel.get("#list-panel") || f7.panel.create({ el: "#list-panel" });
-const dueSheet = f7.sheet.get("#due-sheet") || f7.sheet.create({ el: "#due-sheet" });
-
 let board = { lists: [], todos: [], listsCreated: 0 };
 let scope = "today", selected = null, received = false, failure = "", day = localDay();
-let undo = null, undoTimer, dueDraft = "", calendar, loadVersion = 0, saveQueue = Promise.resolve();
+let undo = null, undoTimer, dueDraft = "", loadVersion = 0, saveQueue = Promise.resolve();
 const drafts = new Map();
 const pending = new Map();
 const saveTimers = new Map();
@@ -51,7 +27,7 @@ const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const length = text => [...segments.segment(text)].length;
 const addButton = one(".add-button");
 const composer = one('#composer-form input');
-const composerError = one(".composer-error");
+const composerError = one("#composer-error");
 
 function localDay(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -107,7 +83,7 @@ async function load(showError = true) {
     board = fresh;
     received = true;
     if (!smart.some(([key]) => key === scope) && !board.lists.some(list => String(list.id) === scope)) scope = "all";
-    if (selected !== null && !currentTodos().some(t => t.id === selected) && !pending.has(selected)) closeDetail();
+    if (selected !== null && !currentTodos().some(t => t.id === selected)) closeDetail();
     if (undo && !board.lists.some(list => list.id === undo.list)) clearUndo();
     render();
   } catch (error) {
@@ -116,9 +92,33 @@ async function load(showError = true) {
     render();
   }
 }
+
+const workspace = one(".workspace");
+const sheet = one("#sheet");
+let capturing = false;
+let dialogTodo = null;
+let dialogList = null;
+let retryEdit = null;
+let pane = "board";
+
+function announce(message) { one("#announcement").textContent = message; }
+function showPane(next) {
+  pane = next;
+  workspace.dataset.pane = next;
+  updatePanes();
+}
+function updatePanes() {
+  one(".library").inert = !wide.matches && pane !== "lists";
+  one(".todos").inert = compact.matches && pane !== "board" || !compact.matches && !wide.matches && pane === "lists";
+  one(".inspector").inert = compact.matches && pane !== "detail" || !wide.matches && pane === "lists";
+}
 function closeDetail() {
   selected = null;
-  if (view.router.currentRoute?.route?.path === "/todo/:id/") view.router.back();
+  if (dialogTodo !== null && sheet.open) sheet.close();
+  if (pane === "detail") {
+    showPane("board");
+    if (compact.matches) one("#board-title").focus();
+  }
 }
 async function change(path, method, data, onSuccess = () => {}) {
   try {
@@ -145,299 +145,390 @@ function tickUndo() {
     undoTimer = setTimeout(tickUndo, 700);
   } else clearUndo();
 }
+
+function icon(name, size = 18) {
+  return `<ui-image-view image="${name}" point-size="${size}" rendering-mode="alwaysOriginal" aria-hidden="true"></ui-image-view>`;
+}
+function action(name, title, configuration = "plain", attrs = "") {
+  return `<ui-button configuration="${configuration}" data-action="${name}" title="${title}" ${attrs}></ui-button>`;
+}
+function colourStyle(colour) {
+  return `--accent:var(--ui-color-system-${colourNames.includes(colour) ? colour : "blue"})`;
+}
+
+// Polls generally return the same board. Keep the actual focused controls in place.
+const rendered = new WeakMap();
+function replaceContent(el, html) {
+  if (rendered.get(el) === html) return;
+  const active = el.contains(document.activeElement) ? document.activeElement : null;
+  const key = active && [...active.attributes].find(attr => attr.name.startsWith("data-"));
+  el.innerHTML = html;
+  rendered.set(el, html);
+  if (key) el.querySelector(`[${key.name}="${CSS.escape(key.value)}"]`)?.focus({ preventScroll: true });
+}
 function renderUndo() {
-  const bar = one(".undo");
-  if (!undo) { bar.innerHTML = ""; return; }
-  if (!bar.hasChildNodes()) {
-    bar.innerHTML = '<span>Todo deleted</span><button class="button" data-action="undo">Undo Delete</button><button class="button" data-action="dismiss-undo" aria-label="Dismiss">×</button>';
-  }
+  replaceContent(one(".undo"), undo
+    ? `<span>Todo deleted</span>${action("undo", "Undo Delete")}<ui-button configuration="plain" image="xmark" data-action="dismiss-undo" aria-label="Dismiss"></ui-button>` : "");
+}
+function listButton(key, name, symbol, colour, smartList) {
+  const count = currentTodos(key).length;
+  return `<button class="${smartList ? "smart-card" : "personal-list"}" data-scope="${key}" aria-label="${escapeText(name)}"
+    aria-current="${scope === key}" aria-describedby="count-${key}" style="${colourStyle(colour)}">
+    <span class="scope-icon">${icon(symbol, smartList ? 17 : 14)}</span>
+    <span class="scope-name">${escapeText(name)}</span><span class="count" id="count-${key}">${count}</span></button>`;
 }
 function listsHTML() {
-  const smartCards = smart.map(([key, title, icon, colour]) => `<div class="card card-outline">
-    <button class="card-content card-content-padding" data-scope="${key}" aria-current="${scope === key}">
-      <span class="smart-meta"><span class="scope-icon" style="--scope-colour:${colour}" aria-hidden="true">${icon}</span><span>${currentTodos(key).length}</span></span>
-      <span>${title}</span>
-    </button></div>`).join("");
-  const ownLists = board.lists.map(list => `<li class="${String(list.id) === scope ? "list-selected" : ""}">
-    <button class="item-link list-button" data-scope="${list.id}" style="width:100%;text-align:left">
-      <span class="scope-icon" style="--scope-colour:${colours[list.colour]}" aria-hidden="true">●</span>${escapeText(list.name)}
-      <span style="float:right">${currentTodos(String(list.id)).length}</span>
-    </button></li>`).join("");
-  return `<div class="pane-title">Lists</div><div class="smart-grid">${smartCards}</div>
-    <h2 class="block-title block-title-medium">My Lists</h2>
-    <div class="list list-strong-ios list-inset-ios"><ul>${ownLists}</ul></div>
-    <div class="block"><button class="button button-outline" data-action="new-list">＋ New List</button></div>`;
+  return `<div class="smart-grid">${smart.map(([key,name,symbol,colour]) => listButton(key,name,symbol,colour,true)).join("")}</div>
+    <h3>My Lists</h3><div class="personal-lists">${board.lists.map(l => listButton(String(l.id),l.name,"list.bullet",l.colour,false)).join("")}</div>`;
 }
 function todoHTML(todo) {
   const list = board.lists.find(l => l.id === todo.list);
   const overdue = !todo.completed && todo.due && todo.due < day;
-  const flags = `${todo.flagged ? ", flagged" : ""}${todo.completed ? ", completed" : ""}`;
-  return `<li class="task-row ${selected === todo.id ? "list-selected" : ""}">
+  const title = todo.title;
+  const showList = smart.some(([key]) => key === scope);
+  const dueLabel = todo.due ? labelFor(todo.due) : "";
+  const flags = [showList && list?.name, overdue && "Overdue", dueLabel, todo.flagged && "flagged", todo.completed && "completed"].filter(Boolean);
+  return `<li class="task-row" data-selected="${selected === todo.id}">
     <button class="todo-check" data-toggle="${todo.id}" role="checkbox" aria-checked="${Boolean(todo.completed)}"
-      aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(todo.title)}">${todo.completed ? "●" : "○"}</button>
-    <button class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}"
-      aria-label="${escapeText([todo.title, list?.name, todo.due ? `${overdue ? "Overdue " : ""}${labelFor(todo.due)}` : null].filter(Boolean).join(", ") + flags)}">
-      <span class="task-content"><span class="item-title">${escapeText(todo.title)}</span>
-        ${smart.some(([key]) => key === scope) ? `<span class="meta">${escapeText(list?.name)}</span>` : ""}
-        ${todo.due ? `<span class="meta ${overdue ? "overdue" : ""}">${overdue ? "◷" : "▦"} ${escapeText(labelFor(todo.due))}</span>` : ""}
-      </span>${todo.flagged ? '<span class="flag" aria-hidden="true">⚑</span>' : ""}
+      aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(title)}"><span class="check-ring">${todo.completed ? icon("checkmark",13) : ""}</span></button>
+    <button class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}" aria-label="${escapeText([title,...flags].join(", "))}">
+      <span class="task-content"><span class="task-title">${escapeText(title)}</span>
+        ${showList && list ? `<span class="meta">${escapeText(list.name)}</span>` : ""}
+        ${dueLabel ? `<span class="meta date ${overdue ? "overdue" : ""}">${icon(overdue ? "clock" : "calendar",13)} ${escapeText(dueLabel)}</span>` : ""}
+      </span>${todo.flagged ? `<span class="flag">${icon("bookmark.fill",16)}</span>` : ""}
     </button></li>`;
 }
-function detailHTML(todo) {
-  if (!todo) return '<div class="empty-todos"><h2>Select a Todo</h2><p>Choose a todo to see its details.</p></div>';
-  const value = drafts.get(todo.id) || todo;
-  const list = board.lists.find(l => l.id === todo.list);
-  const overdue = !todo.completed && value.due && value.due < day;
-  return `<div class="pane-title">Todo</div><div class="list list-strong-ios list-outline-ios list-dividers-ios list-inset-ios title-field"><ul>
-    <li class="item-content item-input"><div class="item-inner">
-      <div class="item-input-wrap"><textarea data-field="title" aria-label="Title">${escapeText(value.title)}</textarea></div>
-      <div class="field-error title-error" role="alert"></div>
-    </div></li></ul></div>
-    <div class="block-title notes-label">Notes</div>
-    <div class="list list-strong-ios list-outline-ios list-dividers-ios list-inset-ios"><ul>
-    <li class="item-content item-input"><div class="item-inner">
-      <div class="item-input-wrap"><textarea data-field="notes" aria-label="Notes" placeholder="Add notes">${escapeText(value.notes)}</textarea></div>
-      <div class="field-error notes-error" role="alert"></div>
-    </div></li></ul></div>
-    <div class="list list-strong-ios list-outline-ios list-dividers-ios list-inset-ios"><ul>
-      <li><button class="item-link list-button ${overdue ? "color-red" : ""}" style="width:100%" data-action="due">
-        Due <span style="float:right">${escapeText(labelFor(value.due))}</span></button></li>
-      <li class="item-content"><div class="item-inner"><div class="item-title">Flagged</div>
-        <label class="toggle"><input type="checkbox" data-field="flagged" aria-label="Flagged" ${value.flagged ? "checked" : ""}><span class="toggle-icon"></span></label>
-      </div></li>
-      <li class="item-content"><div class="item-inner"><div class="item-title">List</div><div class="item-after">${escapeText(list?.name)}</div></div></li>
-    </ul></div>
-    <div class="list list-strong-ios list-inset-ios"><ul>
-      <li><button class="list-button color-red" style="width:100%" data-action="delete-todo">Delete Todo</button></li>
-    </ul></div>`;
+function emptyState(symbol, title, explanation = "", control = "") {
+  return `<div class="empty"><span class="empty-icon">${icon(symbol,30)}</span><h2>${title}</h2>${explanation ? `<p>${explanation}</p>` : ""}${control}</div>`;
 }
-function render(forceDetail = false) {
-  const title = scopeName();
-  for (const el of all(".nav-scope, .current-list")) el.textContent = title;
-  const lists = listsHTML();
-  for (const el of all(".lists-surface")) el.innerHTML = lists;
-
-  const compactDetail = small.matches && view.router.currentRoute?.route?.path === "/todo/:id/";
-  for (const retry of all(".retry-banner")) {
-    const showRetry = Boolean(failure && received && retry.classList.contains("detail-retry") === compactDetail);
-    if (retry.hasChildNodes() === showRetry) continue;
-    retry.innerHTML = showRetry ? '<span>Changes didn’t save.</span><button class="button" data-action="retry">Retry</button>' : "";
+function validation(data) {
+  return {
+    title: !data.title.trim() ? "A todo needs a title." : length(data.title.trim()) > 500 ? "A title can have at most 500 characters." : "",
+    notes: length(data.notes) > 2000 ? "Notes can have at most 2,000 characters." : "",
+  };
+}
+function detailFields() {
+  return `<div class="field-group title-group">
+      <textarea rows="1" data-field="title" aria-label="Title" aria-describedby="title-error"></textarea>
+      <div id="title-error" class="field-error" role="alert"></div></div>
+    <label class="field-label" for="notes">Notes</label>
+    <div class="field-group"><textarea rows="3" id="notes" data-field="notes" placeholder="Add notes" aria-describedby="notes-error"></textarea>
+      <div id="notes-error" class="field-error" role="alert"></div></div>
+    <div class="field-group attributes">
+      <button class="attribute" data-action="due"><span>Due</span><span class="value"></span></button>
+      <div class="attribute"><span>Flagged</span><ui-switch data-field="flagged" aria-label="Flagged"></ui-switch></div>
+      <div class="attribute"><span>List</span><span class="value list-name"></span></div>
+    </div>
+    <button class="delete-row" data-action="delete-todo">Delete Todo</button>`;
+}
+function renderDetail() {
+  const todo = currentTodo();
+  const el = one(".detail-surface");
+  if (!todo) {
+    delete el.dataset.id;
+    replaceContent(el, emptyState("checkmark.square","Select a Todo","Choose a todo to see its details."));
+    return;
   }
-  const todoRows = currentTodos();
-  one(".todo-rows").innerHTML = !received
-    ? `<div class="empty-todos">${failure ? '<h2>Todos Didn’t Load</h2><button class="button button-fill" data-action="retry">Try Again</button>' : '<div class="preloader" aria-label="Loading"></div>'}</div>`
-    : todoRows.length ? `<div class="list list-dividers-ios"><ul>${todoRows.map(todoHTML).join("")}</ul></div>`
-    : `<div class="empty-todos"><h2>${board.lists.length ? "No Todos" : "No Lists"}</h2><p>${
-      !board.lists.length ? "Add a list to keep todos in." : scope === "completed" ? "Nothing has been completed yet." : "Type one below."
-    }</p>${board.lists.length ? "" : '<button class="button button-outline" data-action="new-list">New List</button>'}</div>`;
-  one(".list-actions").innerHTML = board.lists.length > 1 && board.lists.some(list => String(list.id) === scope)
-    ? '<button class="link" aria-label="List actions" data-action="list-actions">•••</button>' : "";
-  one("#composer-form").style.display = received && board.lists.length && scope !== "completed" ? "" : "none";
-  const target = board.lists.find(l => String(l.id) === scope) || board.lists[0];
-  composer.placeholder = target ? `New Todo in ${target.name}` : "New todo";
-  addButton.disabled = !composer.value.trim();
-  for (const el of all(".detail-surface")) {
-    const active = el.contains(document.activeElement) && document.activeElement?.hasAttribute("data-field");
-    if (forceDetail || !active) el.innerHTML = detailHTML(currentTodo());
+  const data = drafts.get(todo.id) || todo;
+  if (el.dataset.id !== String(todo.id)) {
+    el.innerHTML = detailFields();
+    rendered.delete(el);
+    el.dataset.id = todo.id;
   }
+  const errors = validation(data);
+  for (const key of ["title","notes"]) {
+    const field = el.querySelector(`[data-field="${key}"]`);
+    if (field.value !== data[key]) field.value = data[key];
+    field.setAttribute("aria-invalid", String(Boolean(errors[key])));
+    const error = one(`#${key}-error`);
+    if (error.textContent !== errors[key]) error.textContent = errors[key];
+  }
+  const date = el.querySelector('[data-action="due"] .value');
+  const overdue = !todo.completed && data.due && data.due < day;
+  replaceContent(date, `${overdue ? icon("clock",14) : ""}${escapeText(labelFor(data.due))} ${icon("chevron.forward",11)}`);
+  date.classList.toggle("overdue", Boolean(overdue));
+  el.querySelector('[data-field="flagged"]').isOn = Boolean(data.flagged);
+  el.querySelector(".list-name").textContent = board.lists.find(l => l.id === data.list)?.name || "";
+}
+function render() {
+  one("#board-title").textContent = scopeName();
+  replaceContent(one(".lists-surface"), listsHTML());
+  const retry = failure && received ? `<span>Changes didn’t save.</span>${action("retry","Retry")}` : "";
+  for (const el of all(".retry-banner")) replaceContent(el,retry);
+  const rows = currentTodos();
+  let content;
+  if (!received) content = failure ? emptyState("exclamationmark.triangle","Todos Didn’t Load","",action("retry","Try Again","bordered")) : '<div class="empty"><ui-activity-indicator-view aria-label="Loading" role="status"></ui-activity-indicator-view></div>';
+  else if (rows.length) content = `<ul>${rows.map(todoHTML).join("")}</ul>`;
+  else if (!board.lists.length) content = emptyState("list.bullet","No Lists","Add a list to keep todos in.",action("new-list","New List","bordered"));
+  else content = emptyState("checkmark.square","No Todos",scope === "completed" ? "Nothing has been completed yet." : "Type one below.");
+  replaceContent(one(".todo-rows"), content);
+  one(".list-actions").hidden = !(board.lists.length > 1 && board.lists.some(list => String(list.id) === scope));
+  one("#composer-form").hidden = !(received && board.lists.length && scope !== "completed");
+  addButton.disabled = capturing || !composer.value.trim();
+  renderDetail();
   renderUndo();
 }
 function selectScope(key) {
   scope = key;
   closeDetail();
   failure = "";
-  render(true);
-  if (view.router.currentRoute?.route?.path === "/lists/") view.router.back();
-  panel.close();
+  showPane("board");
+  render();
+  one("#board-title").focus();
 }
 function openTodo(id) {
   selected = id;
-  if (small.matches) view.router.navigate(`/todo/${id}/`);
-  render(true);
+  showPane("detail");
+  render();
+  one("#detail-title").focus();
+}
+function goBack() {
+  const previous = pane;
+  showPane("board");
+  if (previous === "detail") one(`[data-todo="${selected}"]`)?.focus();
+  else one(".lists-control").focus();
+}
+
+function openSheet(title, content) {
+  sheet.innerHTML = `<h2 id="dialog-title">${title}</h2>${content}`;
+  if (!sheet.open) sheet.showModal();
 }
 function newList() {
-  let dialog;
   const suggested = colourNames[board.listsCreated % colourNames.length];
-  const content = `<div class="list list-strong-ios"><ul>
-      <li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
-        <input name="list-name" type="text" placeholder="Name" aria-label="List name"></div></div></li>
-      <li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap">
-        <select name="list-colour" aria-label="Colour">${colourNames.map(colour => `<option value="${colour}" ${colour === suggested ? "selected" : ""}>${colour}</option>`).join("")}</select></div></div></li>
-      </ul><div class="block-footer field-error" role="alert"></div></div>`;
-  dialog = f7.dialog.create({
-    title: "New List", content,
-    buttons: [{ text: "Cancel" }, {
-      text: "Add", bold: true, close: false,
-      async onClick() {
-        const field = dialog.el.querySelector('[name="list-name"]');
-        const colour = dialog.el.querySelector('[name="list-colour"]').value;
-        const error = dialog.el.querySelector(".field-error");
-        const name = field.value.trim();
-        if (!name) { field.focus(); return; }
-        try {
-          const result = await api("lists", "POST", { name, colour });
-          dialog.close();
-          scope = String(result.id);
-          selected = null;
-          panel.close();
-          if (view.router.currentRoute?.route?.path === "/lists/") view.router.back();
-          await load();
-        } catch (e) { error.textContent = e.message; field.focus(); }
-      },
-    }],
-  });
-  dialog.open();
-  const nameField = dialog.el.querySelector('[name="list-name"]');
-  const submit = dialog.el.querySelector(".dialog-button:last-child");
-  const syncSubmit = () => {
-    const disabled = !nameField.value.trim();
-    submit.disabled = disabled;
-    submit.classList.toggle("disabled", disabled);
-    submit.setAttribute("aria-disabled", String(disabled));
-  };
-  nameField.addEventListener("input", syncSubmit);
-  syncSubmit();
+  openSheet("New List", `<form id="new-list-form">
+    <label for="list-name">Name</label><input id="list-name" name="list-name" aria-label="List name" placeholder="List name" aria-describedby="list-error" autofocus>
+    <label for="list-colour">Colour</label><select id="list-colour" name="list-colour">
+      ${colourNames.map(colour => `<option value="${colour}" ${colour === suggested ? "selected" : ""}>${colour[0].toUpperCase() + colour.slice(1)}</option>`).join("")}
+    </select><div class="field-error" role="alert" id="list-error"></div>
+    <div class="dialog-actions">${action("cancel","Cancel")}${action("add-list","Add","filled","disabled")}</div></form>`);
+  one("#list-name").focus();
 }
 function showDue() {
   const todo = currentTodo();
   if (!todo) return;
+  dialogTodo = todo.id;
   dueDraft = (drafts.get(todo.id) || todo).due;
-  calendar?.destroy();
-  calendar = f7.calendar.create({
-    containerEl: "#due-calendar", value: [dueDraft ? dateFor(dueDraft) : new Date()],
-    on: { change(_, values) { if (values[0]) dueDraft = localDay(values[0]); } },
-  });
-  dueSheet.open();
+  openSheet("Due Day", `<div class="presets">${action("today","Today","gray")}${action("tomorrow","Tomorrow","gray")}${action("next-week","Next Week","gray")}</div>
+    <ui-date-picker aria-label="Due day" preferred-date-picker-style="inline"></ui-date-picker>
+    <div class="date-choice" aria-live="polite"></div>
+    <div class="dialog-actions">${action("clear-due","Clear Date","plain",'class="leading"')}${action("cancel","Cancel")}${action("save-due","Save","filled")}</div>`);
+  updateDue();
 }
-function stage(key, value, source) {
+function updateDue() {
+  const picker = sheet.querySelector("ui-date-picker");
+  // The picker requires a Date even while the todo has no due day.
+  picker.date = dueDraft ? dateFor(dueDraft) : new Date();
+  sheet.querySelector(".date-choice").textContent = `Due: ${labelFor(dueDraft)}`;
+}
+function stage(key, value) {
   const todo = currentTodo();
   if (!todo) return;
   const updated = { ...(drafts.get(todo.id) || todo), [key]: value };
   drafts.set(todo.id, updated);
-  const title = updated.title.trim();
-  const titleError = !title ? "A todo needs a title." : length(title) > 500 ? "A title can have at most 500 characters." : "";
-  const notesError = length(updated.notes) > 2000 ? "Notes can have at most 2,000 characters." : "";
-  const parent = source?.closest(".detail-surface");
-  if (parent?.querySelector(".title-error")) parent.querySelector(".title-error").textContent = titleError;
-  if (parent?.querySelector(".notes-error")) parent.querySelector(".notes-error").textContent = notesError;
+  renderDetail();
   clearTimeout(saveTimers.get(todo.id));
   const stamp = ++version;
-  pending.set(todo.id, stamp);
-  if (titleError || notesError) return;
-  saveTimers.set(todo.id, setTimeout(() => save(todo.id, updated, stamp), key === "title" || key === "notes" ? 260 : 0));
+  pending.set(todo.id,stamp);
+  if (Object.values(validation(updated)).some(Boolean)) return;
+  saveTimers.set(todo.id,setTimeout(() => save(todo.id,updated,stamp), key === "title" || key === "notes" ? 260 : 0));
 }
 function save(id, data, stamp) {
   saveQueue = saveQueue.then(async () => {
     if (pending.get(id) !== stamp) return;
     try {
-      await api(`todos/${id}`, "PUT", { title: data.title, notes: data.notes, due: data.due, flagged: data.flagged });
+      await api(`todos/${id}`,"PUT",{title:data.title, notes:data.notes, due:data.due, flagged:data.flagged});
       failure = "";
       if (pending.get(id) === stamp) {
         pending.delete(id);
         drafts.delete(id);
+        if (retryEdit === id) retryEdit = null;
       }
       await load();
-    } catch (e) {
-      failure = e.message;
+    } catch (error) {
+      failure = error.message;
+      retryEdit = id;
       render();
     }
   });
+  return saveQueue;
 }
 document.addEventListener("input", event => {
-  if (event.target === composer) {
-    addButton.disabled = !composer.value.trim();
+  const el = event.target;
+  if (el === composer) {
+    addButton.disabled = capturing || !composer.value.trim();
     composerError.textContent = "";
-  }
-  if (["title", "notes"].includes(event.target.dataset.field)) stage(event.target.dataset.field, event.target.value, event.target);
+  } else if (el.id === "list-name") {
+    one('[data-action="add-list"]').disabled = !el.value.trim();
+    one("#list-error").textContent = "";
+  } else if (["title","notes"].includes(el.dataset.field)) stage(el.dataset.field,el.value);
 });
-document.addEventListener("change", event => {
-  if (event.target.dataset.field === "flagged") stage("flagged", event.target.checked, event.target);
+document.addEventListener("valueChanged", event => {
+  if (event.target.dataset.field === "flagged") stage("flagged",event.detail.isOn);
+  else if (event.target.matches("ui-date-picker") && sheet.open) {
+    dueDraft = localDay(event.detail.date);
+    sheet.querySelector(".date-choice").textContent = `Due: ${labelFor(dueDraft)}`;
+  }
 });
 document.addEventListener("focusout", event => {
   if (event.target.dataset.field === "title" && !event.target.value.trim() && currentTodo()) {
-    stage("title", currentTodo().title, event.target);
-    event.target.value = currentTodo().title;
-    const message = event.target.closest(".detail-surface").querySelector(".title-error");
-    if (message) message.textContent = "A todo needs a title.";
+    stage("title",currentTodo().title);
+    one("#title-error").textContent = "A todo needs a title.";
   }
 });
-one("#composer-form").addEventListener("submit", async event => {
+async function addList() {
+  const field = one("#list-name");
+  const name = field.value.trim();
+  const submit = one('[data-action="add-list"]');
+  if (!name || submit.disabled) return;
+  if (length(name) > 60) {
+    one("#list-error").textContent = "A list name can have at most 60 characters.";
+    field.focus();
+    return;
+  }
+  submit.disabled = true;
+  try {
+    const result = await api("lists","POST",{name,colour:one("#list-colour").value});
+    sheet.close();
+    scope = String(result.id);
+    failure = "";
+    closeDetail();
+    showPane("board");
+    await load();
+    one("#board-title").focus();
+  } catch (error) {
+    if (field.isConnected) {
+      one("#list-error").textContent = error.message;
+      submit.disabled = !field.value.trim();
+      field.focus();
+    }
+  }
+}
+document.addEventListener("submit",async event => {
   event.preventDefault();
+  if (event.target.id === "new-list-form") { await addList(); return; }
+  if (event.target.id !== "composer-form" || capturing) return;
   const title = composer.value.trim();
   if (!title) return;
   if (length(title) > 500) { composerError.textContent = "A title can have at most 500 characters."; return; }
   const list = board.lists.find(l => String(l.id) === scope);
+  capturing = true;
   addButton.disabled = true;
-  await change("todos", "POST", {
-    title, ...(list ? { list: list.id } : {}), due: scope === "today" || scope === "scheduled" ? localDay() : "", flagged: scope === "flagged",
-  }, () => {
+  await change("todos","POST",{
+    title,...(list ? {list:list.id} : {}),due:scope === "today" || scope === "scheduled" ? localDay() : "",flagged:scope === "flagged",
+  },() => {
     if (composer.value.trim() === title) composer.value = "";
     composer.focus();
+    announce("Todo added.");
   });
+  capturing = false;
   addButton.disabled = !composer.value.trim();
 });
-document.addEventListener("click", async event => {
-  const button = event.target.closest("button");
-  if (!button) return;
-  const { scope: key, todo, toggle, action, days } = button.dataset;
+function listMenu() {
+  dialogList = board.lists.find(l => String(l.id) === scope);
+  if (dialogList && board.lists.length > 1) openSheet("List actions",`<div class="dialog-actions">${action("cancel","Cancel")}${action("confirm-list","Delete List","gray",'button-role="destructive"')}</div>`);
+}
+async function activate(button) {
+  if (!button || button.disabled) return;
+  const {scope:key, todo, toggle, action:command} = button.dataset;
   if (key) { selectScope(key); return; }
   if (todo) { openTodo(Number(todo)); return; }
   if (toggle) {
     const item = board.todos.find(t => t.id === Number(toggle));
-    if (item) await change(`todos/${toggle}/${item.completed ? "restore" : "complete"}`, "POST");
+    if (item) {
+      button.disabled = true;
+      const ok = await change(`todos/${toggle}/${item.completed ? "restore" : "complete"}`,"POST");
+      button.disabled = false;
+      if (ok) {
+        announce(item.completed ? "Todo restored." : "Todo completed.");
+        if (document.activeElement === document.body) one("#board-title").focus();
+      }
+    }
     return;
   }
-  if (days !== undefined) {
-    dueDraft = dayOffset(Number(days));
-    calendar.setValue([dateFor(dueDraft)]);
-    return;
-  }
-  switch (action) {
-    case "show-lists": if (small.matches) view.router.navigate("/lists/"); else panel.open(); break;
+  switch (command) {
+    case "show-lists": showPane("lists"); one("#lists-title").focus(); break;
+    case "back": goBack(); break;
+    case "add-todo": one("#composer-form").requestSubmit(); break;
     case "new-list": newList(); break;
-    case "list-actions": {
-      const list = board.lists.find(item => String(item.id) === scope);
-      if (list) f7.actions.create({ buttons: [[{
-        text: "Delete List", color: "red",
-        onClick: () => f7.dialog.confirm(`“${escapeText(list.name)}” and all of its todos will be deleted.`, "Delete List?", () => {
-          change(`lists/${list.id}`, "DELETE", undefined, () => { scope = "all"; closeDetail(); });
-        }),
-      }], [{ text: "Cancel" }]] }).open();
+    case "add-list": await addList(); break;
+    case "list-actions": listMenu(); break;
+    case "confirm-list":
+      openSheet("Delete List?",`<p>“${escapeText(dialogList.name)}” and all of its todos will be deleted.</p>
+        <div class="dialog-actions">${action("cancel","Cancel")}${action("delete-list","Delete","filled",'button-role="destructive"')}</div>`);
+      one('[data-action="cancel"]').focus();
+      break;
+    case "delete-list": {
+      const id = dialogList.id;
+      sheet.close();
+      await change(`lists/${id}`,"DELETE",undefined,() => { selectScope("all"); announce("List deleted."); });
       break;
     }
-    case "retry": failure = ""; await load(); break;
+    case "retry": {
+      failure = "";
+      const data = drafts.get(retryEdit);
+      if (data && !Object.values(validation(data)).some(Boolean)) await save(retryEdit,data,pending.get(retryEdit));
+      else await load();
+      break;
+    }
     case "due": showDue(); break;
-    case "clear-due": calendar?.setValue([]); dueDraft = ""; break;
-    case "save-due": stage("due", dueDraft); dueSheet.close(); render(true); break;
+    case "today": case "tomorrow": case "next-week":
+      dueDraft = dayOffset({today:0,tomorrow:1,"next-week":7}[command]); updateDue(); break;
+    case "clear-due": dueDraft = ""; updateDue(); break;
+    case "cancel": sheet.close(); break;
+    case "save-due":
+      if (currentTodo()?.id === dialogTodo) stage("due",dueDraft);
+      sheet.close();
+      break;
     case "delete-todo": {
-      const selectedTodo = currentTodo();
-      if (selectedTodo) await change(`todos/${selectedTodo.id}`, "DELETE", undefined, result => {
+      const item = currentTodo();
+      if (!item) break;
+      button.disabled = true;
+      await change(`todos/${item.id}`,"DELETE",undefined,result => {
+        pending.delete(item.id); drafts.delete(item.id); clearTimeout(saveTimers.get(item.id));
         clearUndo();
-        undo = { token: result.undo, list: selectedTodo.list, expires: Date.now() + 10000 };
-        undoTimer = setTimeout(tickUndo, 10000);
+        undo = {token:result.undo,list:item.list,expires:Date.now() + 10000};
+        undoTimer = setTimeout(tickUndo,10000);
         closeDetail();
+        one("#board-title").focus();
       });
+      button.disabled = false;
       break;
     }
-    case "undo": if (undo) await change("todos/undo", "POST", { undo: undo.token }, clearUndo); break;
+    case "undo":
+      if (undo) await change("todos/undo","POST",{undo:undo.token},() => {clearUndo(); announce("Deletion undone.");});
+      break;
     case "dismiss-undo": clearUndo(); break;
   }
+}
+// Native rows dispatch click. Fleet controls deliver the same primary action for pointer and keyboard.
+document.addEventListener("click",event => {
+  const button = event.target.closest("button");
+  if (button) activate(button);
+  else if (event.detail === 0 && event.target.matches("ui-button")) activate(event.target);
 });
-document.addEventListener("keydown", event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && undo && !event.target.matches("input, textarea")) {
+document.addEventListener("primaryActionTriggered",event => {
+  if (event.target.matches("ui-button")) activate(event.target);
+});
+sheet.addEventListener("close",() => { dialogTodo = null; dialogList = null; });
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape" && !sheet.open && !wide.matches && pane === "lists") goBack();
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && undo && !sheet.open && !event.target.matches("input,textarea")) {
     event.preventDefault();
-    one('.undo [data-action="undo"]')?.click();
+    activate(one('.undo [data-action="undo"]'));
   }
 });
-f7.on("pageAfterIn", page => {
-  if (page.name === "board" && small.matches) selected = null;
-  render(true);
-});
+function resize() {
+  if (wide.matches && pane === "lists") showPane(selected ? "detail" : "board");
+  else updatePanes();
+}
+compact.addEventListener("change",resize);
+wide.addEventListener("change",resize);
+resize();
 window.addEventListener("online", () => load());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
-setInterval(() => { if (!document.hidden) load(false); }, 4000);
+setInterval(() => { if (!document.hidden) load(false); },4000);
 setInterval(() => {
   const date = localDay();
   if (day !== date) { day = date; render(); }
-}, 1000);
+},1000);
 load();
