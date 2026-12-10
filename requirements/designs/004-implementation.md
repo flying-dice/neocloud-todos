@@ -2,9 +2,9 @@
 type: design
 ---
 
-# Todos implementation verification
+# Previous Framework7 implementation verification
 
-The [reviewed SwiftUI baseline](003-todos-os27.md) defines the layout of Lists, Todos and Todo. GitHub releases from this repository carry the NeoCloud manifest, Luau service and Framework7 web app.
+The [reviewed SwiftUI baseline](003-todos-os27.md) defines the layout of Lists, Todos and Todo. This record describes the Framework7 web app shipped in v0.1.1. The [Fleet implementation](005-uikit-lit.md) carries the same product workflows forward.
 
 - [Framework7 View and router](https://framework7.io/docs/view) deliver compact navigation. The medium layout opens Lists in a [Framework7 panel](https://framework7.io/docs/panel).
 - [Framework7 List View](https://framework7.io/docs/list-view) and [Form Inputs](https://framework7.io/docs/inputs) provide browse, capture and editing.

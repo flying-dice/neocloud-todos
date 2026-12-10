@@ -2,9 +2,16 @@
 
 Todos keeps tasks in smart lists and lists of your own. The app runs in NeoCloud with its own Postgres schema and shares three scoped operations with the Agents app.
 
-Start with the [requirements vault](requirements/index.md), [approved SwiftUI design](requirements/designs/003-todos-os27.md) and [implementation verification](requirements/designs/004-implementation.md).
+The window uses the Fleet components from `uikit-lit`. On a large iPad, Lists, the current list and the selected todo sit side by side. Smaller windows keep the same board and selections as panes move into the navigation stack. [Requirements vault](requirements/index.md) · [SwiftUI design](requirements/designs/003-todos-os27.md) · [Web implementation and verification](requirements/designs/005-uikit-lit.md)
 
 In the NeoCloud catalog select GitHub, use `flying-dice/neocloud-todos` and select assets matching `todos-*.tar.gz`. Accept the capabilities declared in the manifest. GitHub Actions builds and publishes the archive for a version tag. The `v0.0.0-template.1` prerelease is the original template verification.
+
+<p>
+  <img src="requirements/designs/images/todos-fleet-ipad-13-light.png" width="40%" alt="Todos on a large iPad in light mode with Lists, Today and Details open">
+  <img src="requirements/designs/images/todos-fleet-ipad-11-dark.png" width="38%" alt="Todos on an 11-inch iPad in dark mode with Today and Details open">
+</p>
+
+The release includes its UI assets. To rebuild them from the pinned kit, run `npm ci --ignore-scripts` followed by `npm run build:ui`. The [browser checks](tests/browser/README.md) cover navigation and editing in Chromium and WebKit.
 
 ```sh
 python3 -I scripts/check_links.py requirements

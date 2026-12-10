@@ -8,3 +8,16 @@ The [reviewed iPadOS design](003-todos-os27.md) defines navigation, content orde
 - Match the prototype's pane order, row hierarchy, bottom composer and grouped detail fields in both appearances. Keep the light and dark controls legible, give completion a separate 44-pixel target, and preserve keyboard access, focus return and announcements.
 - Exercise capture, editing, completion and restoration, deletion and Undo, list management, Retry and board refresh against the existing API. The packaged app loads its UI assets from its own mount, including in a clean browser without a CDN.
 - Install the archive on the qualified NeoCloud runtime using only the manifest's declared modules. The service uses `@neoc/unicode` to enforce the existing grapheme limits.
+
+## Verification
+
+The previews below show the packaged app running on NeoCloud with PostgreSQL and the sample board from the SwiftUI design. The browser loaded the app, icons and fonts from the Todos mount.
+
+| View | SwiftUI design | Running Todos app |
+| --- | --- | --- |
+| 13-inch iPad, light | [Design](images/todos-os27-ipad-13-detail-light.png) | [Three panes](images/todos-fleet-ipad-13-light.png) |
+| 13-inch iPad, dark | [Design](images/todos-os27-ipad-13-detail-dark.png) | [Three panes](images/todos-fleet-ipad-13-dark.png) |
+| 11-inch iPad, dark | [Design](images/todos-os27-ipad-11-detail-dark.png) | [List and detail](images/todos-fleet-ipad-11-dark.png) |
+| Phone, light | [Design](images/todos-os27-iphone-inbox-light.png) | [Single pane](images/todos-fleet-iphone-light.png) |
+
+The [browser acceptance suite](../../tests/browser/README.md) exercises touch and keyboard input, pane changes, draft recovery, smart lists and board refresh. On a real node, the [API checks](../../scripts/check_todos.py) passed for calendar days, list validation, edits, completion, restoration, Undo and list deletion. A todo created through the browser survived reload, and completing it through the API closed its open editor on refresh.
