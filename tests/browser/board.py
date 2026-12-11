@@ -115,6 +115,8 @@ def serve(public, board):
 
         def handle_request(self):
             path = urlsplit(self.path).path
+            if self.command == "GET" and path == MOUNT.rstrip("/"):
+                path = MOUNT
             if not path.startswith(MOUNT):
                 self.send_error(404)
                 return

@@ -6,8 +6,15 @@
   <meta name="color-scheme" content="light dark">
   <title>Todos</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./uikit.css">
-  <link rel="stylesheet" href="./todos.css">
+  <link rel="stylesheet" id="uikit-styles">
+  <link rel="stylesheet" id="app-styles">
+  <script>
+    if (/^\/apps\/[^/]+$/.test(location.pathname)) {
+      history.replaceState(null, '', location.pathname + '/' + location.search + location.hash);
+    }
+    document.querySelector('#uikit-styles').href = './uikit.css';
+    document.querySelector('#app-styles').href = './todos.css';
+  </script>
 </head>
 <body>
   <ui-window draws-system-chrome="false">
@@ -51,6 +58,8 @@
     </main>
     <dialog class="ui-sheet" aria-labelledby="dialog-title" id="sheet"></dialog>
   </ui-window>
-  <script type="module" src="./todos.js"></script>
+  <script>
+    import('./todos.js');
+  </script>
 </body>
 </html>

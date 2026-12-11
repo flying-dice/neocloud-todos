@@ -50,6 +50,23 @@ class BrowserChecks(unittest.TestCase):
         self.page.emulate_media(color_scheme=theme)
         self.page.goto(self.url)
 
+    def test_slashless_mount_loads_packaged_assets(self):
+        self.resize("ipad-13")
+        query_and_fragment = "?from=mount-check#board-title"
+        served_assets = set()
+        request_paths = []
+        self.page.on("request", lambda request: request_paths.append(urlsplit(request.url).path))
+        self.page.on("response", lambda response: served_assets.add(response.url) if response.ok else None)
+        with self.page.expect_response(lambda response: response.url == self.url + "api/board" and response.ok):
+            response = self.page.goto(self.url.rstrip("/") + query_and_fragment)
+        self.assertTrue(response.ok)
+        expect(self.page).to_have_url(self.url + query_and_fragment)
+        expect(self.page.get_by_test_id("todos-open-2")).to_be_visible()
+        self.assertTrue({self.url + name for name in ("uikit.css", "todos.css", "todos.js")} <= served_assets)
+        mount = urlsplit(self.url).path
+        self.assertEqual(request_paths[0], mount.rstrip("/"))
+        self.assertTrue(all(path.startswith(mount) for path in request_paths[1:]), request_paths)
+
     def resize(self, device):
         width, height = DEVICE[device]
         self.page.set_viewport_size(dict(width=width, height=height))
