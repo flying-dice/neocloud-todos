@@ -1,4 +1,4 @@
-import "./uikit.js";
+import { observeWorkspaceBreakpointFocus } from "./uikit.js";
 
 const smart = [
   ["today", "Today", "calendar", "blue"],
@@ -558,8 +558,16 @@ function resize() {
   if (wide.matches && pane === "lists") showPane(selected ? "detail" : "board");
   else updatePanes();
 }
-compact.addEventListener("change",resize);
-wide.addEventListener("change",resize);
+observeWorkspaceBreakpointFocus(workspace, {
+  breakpoints: [compact, wide],
+  onChange: resize,
+  fallback(previousFocus) {
+    if (previousFocus.matches(".ui-workspace-detail-back")) return one("#detail-title");
+    if (wide.matches) return one("#lists-title");
+    if (compact.matches && pane === "detail") return one("#detail-title");
+    return one(".lists-control");
+  },
+});
 resize();
 window.addEventListener("online", () => load());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });

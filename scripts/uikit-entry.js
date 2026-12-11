@@ -11,6 +11,7 @@ import '../node_modules/uikit-lit/dist/components/atoms/switch.js';
 import '../node_modules/uikit-lit/dist/components/atoms/activity-indicator-view.js';
 import '../node_modules/uikit-lit/dist/components/atoms/date-picker.js';
 import { UIImage } from '../node_modules/uikit-lit/dist/foundation/image.js';
+export { observeWorkspaceBreakpointFocus } from 'uikit-lit/foundation';
 import flagSource from '@phosphor-icons/core/assets/fill/flag-fill.svg?raw';
 
 UIImage.registerBundledSvgSymbols({ 'flag.fill': flagSource });

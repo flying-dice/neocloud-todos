@@ -183,6 +183,33 @@ class BrowserChecks(unittest.TestCase):
                     self.assert_no_overflow()
                     self.capture(f"reference-{name}-{theme}")
 
+    def test_keyboard_focus_follows_lists_across_breakpoint(self):
+        self.open("ipad-11")
+        expect(self.page.get_by_test_id("todos-open-2")).to_be_visible()
+        opener = self.page.get_by_test_id("todos-show-lists")
+        back = self.page.get_by_test_id("todos-library-back")
+        heading = self.page.get_by_test_id("todos-library").get_by_role("heading", name="Lists", exact=True)
+
+        opener.press("Enter")
+        expect(heading).to_be_focused()
+        back.press("Enter")
+        expect(opener).to_be_focused()
+
+        self.resize("ipad-13")
+        expect(heading).to_be_focused()
+        self.resize("ipad-11")
+        expect(opener).to_be_focused()
+
+        detail = self.page.get_by_test_id("todos-detail").get_by_role("heading", level=2)
+        back = self.page.get_by_test_id("todos-detail-back")
+        for destination in ("ipad-11", "ipad-13"):
+            self.open("iphone")
+            self.row(REVIEW).press("Enter")
+            expect(detail).to_be_focused()
+            back.focus()
+            self.resize(destination)
+            expect(detail).to_be_focused()
+
     def test_layout_breakpoints(self):
         self.open()
         self.row(REVIEW).click()
