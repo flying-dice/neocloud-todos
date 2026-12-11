@@ -249,6 +249,60 @@ class BrowserChecks(unittest.TestCase):
         self.row("Collect both keys").click()
         expect(self.textbox("Notes")).to_have_value("Bring the receipt")
 
+    def test_due_calendar_touch_targets_and_navigation(self):
+        for width, height in ((360, 420), (402, 815), (1032, 1352)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size(dict(width=width, height=height))
+                self.page.goto(self.url)
+                self.activate(self.page.get_by_test_id("todos-open-2"))
+                self.activate(self.page.get_by_test_id("todos-edit-due"))
+                calendar = self.page.get_by_test_id("todos-due-calendar")
+                month = calendar.get_by_test_id("date-picker-month")
+                prev_month = calendar.get_by_test_id("date-picker-previous")
+                next_month = calendar.get_by_test_id("date-picker-next")
+                grid = calendar.get_by_test_id("date-picker-days")
+                days = grid.get_by_test_id(re.compile("^date-picker-day-"))
+                expect(month).to_have_text("December 2026")
+                self.assertEqual(month.evaluate("element => element.tagName"), "SPAN")
+                self.assertEqual(month.evaluate("element => element.tabIndex"), -1)
+                expect(days).to_have_count(31)
+                title_box = month.bounding_box()
+                self.assertLessEqual(title_box["x"] + title_box["width"], prev_month.bounding_box()["x"])
+                if width == 360:
+                    self.assertTrue(month.evaluate("""element => {
+                        const label = element.firstElementChild;
+                        const text = [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+                        const current = text.data;
+                        text.data = "مايو مع تسمية شهر محلية طويلة ".repeat(4);
+                        const truncated = label.scrollWidth > label.clientWidth &&
+                            getComputedStyle(label).textOverflow === "ellipsis";
+                        text.data = current;
+                        return truncated;
+                    }"""))
+                for control in [prev_month, next_month, *days.all()]:
+                    box = control.bounding_box()
+                    self.assertGreaterEqual(min(box["width"], box["height"]), 44)
+                for region in (calendar, grid):
+                    self.assertTrue(region.evaluate("element => element.scrollWidth <= element.clientWidth"))
+                self.assertTrue(calendar.evaluate("""element => {
+                    const sheet = element.closest("dialog");
+                    return sheet.scrollWidth <= sheet.clientWidth;
+                }"""))
+                self.assert_no_overflow()
+                month.scroll_into_view_if_needed()
+                self.capture(f"calendar-{width}x{height}")
+
+                next_month.press("Enter")
+                expect(month).to_have_text("January 2027")
+                self.activate(prev_month)
+                expect(month).to_have_text("December 2026")
+                last_day = grid.get_by_test_id("date-picker-day-2026-12-31")
+                last_day.scroll_into_view_if_needed()
+                self.activate(last_day)
+                expect(last_day).to_have_attribute("aria-selected", "true")
+                if width == 360:
+                    self.capture(f"calendar-{width}x{height}-end")
+
     def test_edit_draft_flag_and_due_day(self):
         self.open("iphone")
         self.row(REVIEW).click()

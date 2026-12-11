@@ -131,6 +131,9 @@ dialog input, dialog select { width: 100%; }
 .dialog-actions { justify-content: flex-end; margin-top: 18px; }
 .dialog-actions .leading { margin-inline-end: auto; }
 .date-choice { font-size: 14px; color: var(--muted); }
+@media (width < 380px) {
+  .ui-sheet:has(ui-date-picker[touch-targets]) { max-inline-size: calc(100% - 32px); padding-inline: 8px; }
+}
 @media (hover: hover) {
   .task-row:hover, .personal-list:hover, .smart-card:hover, .attribute:is(button):hover, .delete-row:hover { background: color-mix(in srgb,var(--blue) 7%,var(--surface)); }
 }

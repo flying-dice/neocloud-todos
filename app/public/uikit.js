@@ -25687,7 +25687,7 @@ G("ui-popover", class extends oa {
 var ca = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), la = (e, t) => !!e && !!t && e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate();
 G("ui-date-picker", class extends $ {
 	constructor() {
-		super(...arguments), this.date = ca(/* @__PURE__ */ new Date()), this.minimumDate = null, this.maximumDate = null, this.preferredDatePickerStyle = "automatic", this.datePickerMode = "date", this.shownMonth = new Date((/* @__PURE__ */ new Date()).getFullYear(), (/* @__PURE__ */ new Date()).getMonth(), 1), this.calendarPopover = null;
+		super(...arguments), this.date = ca(/* @__PURE__ */ new Date()), this.minimumDate = null, this.maximumDate = null, this.preferredDatePickerStyle = "automatic", this.datePickerMode = "date", this.touchTargets = !1, this.shownMonth = new Date((/* @__PURE__ */ new Date()).getFullYear(), (/* @__PURE__ */ new Date()).getMonth(), 1), this.calendarPopover = null;
 	}
 	static {
 		this.properties = {
@@ -25697,6 +25697,11 @@ G("ui-date-picker", class extends $ {
 			maximumDate: { attribute: !1 },
 			preferredDatePickerStyle: { attribute: "preferred-date-picker-style" },
 			datePickerMode: { attribute: "date-picker-mode" },
+			touchTargets: {
+				type: Boolean,
+				attribute: "touch-targets",
+				reflect: !0
+			},
 			shownMonth: { state: !0 }
 		};
 	}
@@ -25754,6 +25759,28 @@ G("ui-date-picker", class extends $ {
     .day.today { color: var(--ui-tint); }
     .day.selected .c { background: color-mix(in srgb, var(--ui-tint) 14%, transparent); color: var(--ui-tint); ${K(20, "semibold")}; }
     .day[disabled] { color: var(--ui-color-quaternary-label); }
+
+    :host([touch-targets]) { --cal-target: 44px; }
+    :host([touch-targets]) .cal { min-width: 0; }
+    :host([touch-targets]) :is(.head, .month) { height: var(--cal-target); }
+    :host([touch-targets]) .month {
+      width: auto;
+      inset-inline-end: calc(2 * var(--cal-target));
+      padding-inline-end: 8px;
+    }
+    :host([touch-targets]) .month .t {
+      display: block; height: auto; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    :host([touch-targets]) .nav { inset-inline-end: 0; }
+    :host([touch-targets]) .nav button { width: var(--cal-target); height: var(--cal-target); }
+    :host([touch-targets]) .cal .grid {
+      grid-template-columns: repeat(7, minmax(var(--cal-target), 1fr));
+      padding-inline: 0;
+      overflow-x: auto;
+    }
+    :host([touch-targets]) .day { min-height: var(--cal-target); }
+    :host([touch-targets]) button:focus-visible { outline: 2px solid var(--ui-tint); outline-offset: -2px; }
   `];
 	}
 	get style_() {
@@ -25786,23 +25813,24 @@ G("ui-date-picker", class extends $ {
 			weekday: "long",
 			day: "numeric",
 			month: "long"
-		}), c = new Intl.DateTimeFormat(void 0, { weekday: "short" }), l = Array.from({ length: 7 }, (e, t) => c.format(new Date(2023, 0, 1 + r + t)).slice(0, 3)), u = new Date(e.getFullYear(), e.getMonth() - 1, 1), d = new Date(e.getFullYear(), e.getMonth() + 1, 1), f = !!this.minimumDate && new Date(e.getFullYear(), e.getMonth(), 0) < ca(this.minimumDate), p = !!this.maximumDate && d > ca(this.maximumDate);
+		}), c = new Intl.DateTimeFormat(void 0, { weekday: "short" }), l = Array.from({ length: 7 }, (e, t) => c.format(new Date(2023, 0, 1 + r + t)).slice(0, 3)), u = new Date(e.getFullYear(), e.getMonth() - 1, 1), d = new Date(e.getFullYear(), e.getMonth() + 1, 1), f = !!this.minimumDate && new Date(e.getFullYear(), e.getMonth(), 0) < ca(this.minimumDate), p = !!this.maximumDate && d > ca(this.maximumDate), m = o.format(e);
 		return C`<div class="cal" part="calendar">
-      <div class="head"><button class="month" aria-label="Show year picker"><span class="t">${o.format(e)}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>
+      <div class="head">
+        ${this.touchTargets ? C`<span class="month" data-testid="date-picker-month" aria-live="polite"><span class="t">${m}</span></span>` : C`<button class="month" aria-label="Show year picker"><span class="t">${m}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>`}
         <span class="nav">
-          <button aria-label="Previous Month" ?disabled=${f} @click=${() => {
+          <button data-testid="date-picker-previous" aria-label="Previous Month" ?disabled=${f} @click=${() => {
 			this.shownMonth = u;
 		}}><ui-image-view image="chevron.backward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
-          <button aria-label="Next Month" ?disabled=${p} @click=${() => {
+          <button data-testid="date-picker-next" aria-label="Next Month" ?disabled=${p} @click=${() => {
 			this.shownMonth = d;
 		}}><ui-image-view image="chevron.forward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
         </span></div>
-      <div class="grid" role="grid">
+      <div class="grid" role="grid" data-testid="date-picker-days">
         ${l.map((e) => C`<span class="wd">${e}</span>`)}
         ${Array.from({ length: i }, () => C`<span></span>`)}
         ${Array.from({ length: n }, (t, n) => {
 			let r = new Date(e.getFullYear(), e.getMonth(), n + 1);
-			return C`<button class=${`day ${la(r, a) ? "today" : ""} ${la(r, this.date) ? "selected" : ""}`} role="gridcell" aria-label=${s.format(r)} aria-selected=${la(r, this.date)} ?disabled=${!this.inRange(r)} @click=${() => this.pick(r)}><span class="c">${n + 1}</span></button>`;
+			return C`<button class=${`day ${la(r, a) ? "today" : ""} ${la(r, this.date) ? "selected" : ""}`} role="gridcell" data-testid="date-picker-day-${r.getFullYear()}-${r.getMonth() + 1}-${r.getDate()}" aria-label=${s.format(r)} aria-selected=${la(r, this.date)} ?disabled=${!this.inRange(r)} @click=${() => this.pick(r)}><span class="c">${n + 1}</span></button>`;
 		})}
       </div></div>`;
 	}

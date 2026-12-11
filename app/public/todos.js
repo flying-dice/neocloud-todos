@@ -222,7 +222,7 @@ function detailFields() {
     <div class="field-group"><textarea rows="3" id="notes" data-field="notes" placeholder="Add notes" aria-describedby="notes-error"></textarea>
       <div id="notes-error" class="field-error" role="alert"></div></div>
     <div class="field-group attributes">
-      <button class="attribute" data-action="due"><span>Due</span><span class="value"></span></button>
+      <button class="attribute" data-action="due" data-testid="todos-edit-due"><span>Due</span><span class="value"></span></button>
       <div class="attribute"><span>Flagged</span><ui-switch data-field="flagged" aria-label="Flagged"></ui-switch></div>
       <div class="attribute"><span>List</span><span class="value list-name"></span></div>
     </div>
@@ -318,7 +318,7 @@ function showDue() {
   dialogTodo = todo.id;
   dueDraft = (drafts.get(todo.id) || todo).due;
   openSheet("Due Day", `<div class="presets">${action("today","Today","gray")}${action("tomorrow","Tomorrow","gray")}${action("next-week","Next Week","gray")}</div>
-    <ui-date-picker aria-label="Due day" preferred-date-picker-style="inline"></ui-date-picker>
+    <ui-date-picker aria-label="Due day" preferred-date-picker-style="inline" touch-targets data-testid="todos-due-calendar"></ui-date-picker>
     <div class="date-choice" aria-live="polite"></div>
     <div class="dialog-actions">${action("clear-due","Clear Date","plain",'class="leading"')}${action("cancel","Cancel")}${action("save-due","Save","filled")}</div>`);
   updateDue();
