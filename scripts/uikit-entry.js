@@ -13,10 +13,4 @@ import '../node_modules/uikit-lit/dist/components/atoms/date-picker.js';
 import { UIImage } from '../node_modules/uikit-lit/dist/foundation/image.js';
 import flagSource from '@phosphor-icons/core/assets/fill/flag-fill.svg?raw';
 
-const flag = new DOMParser().parseFromString(flagSource, 'image/svg+xml').documentElement;
-UIImage.registerSymbols({
-  'flag.fill': {
-    viewBox: flag.getAttribute('viewBox'),
-    svg: `<g fill="currentColor">${flag.innerHTML}</g>`,
-  },
-});
+UIImage.registerBundledSvgSymbols({ 'flag.fill': flagSource });

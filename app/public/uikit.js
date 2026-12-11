@@ -22609,9 +22609,20 @@ function ui(e) {
 	}
 }
 function di(e) {
+	let t = new DOMParser(), n = Object.entries(e).map(([e, n]) => {
+		let r = e.slice(e.lastIndexOf("/") + 1).replace(/\.svg$/, ""), i = t.parseFromString(n, "image/svg+xml").documentElement, a = i.getAttribute("viewBox");
+		if (i.localName !== "svg" || i.namespaceURI !== "http://www.w3.org/2000/svg" || !a) throw TypeError(`Bundled SVG symbol ${r} requires an SVG root with a viewBox`);
+		return [r, {
+			viewBox: a,
+			svg: `<g fill="currentColor">${i.innerHTML}</g>`
+		}];
+	});
+	ui(Object.fromEntries(n));
+}
+function fi(e) {
 	li.unshift(e);
 }
-var fi = {
+var pi = {
 	Ultralight: "ultraLight",
 	Thin: "thin",
 	Light: "light",
@@ -22621,12 +22632,12 @@ var fi = {
 	Bold: "bold",
 	Heavy: "heavy",
 	Black: "black"
-}, pi = {
+}, mi = {
 	S: "small",
 	M: "medium",
 	L: "large"
 };
-function mi(e, t) {
+function hi(e, t) {
 	let n = new DOMParser().parseFromString(t, "image/svg+xml"), r = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 	r.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden"), document.body.append(r);
 	let i = {};
@@ -22639,7 +22650,7 @@ function mi(e, t) {
 			let s = a.getBBox();
 			a.remove();
 			let c = (e) => n.getElementById(e), l = Number(c(`left-margin-${e.id}`)?.getAttribute("x1") ?? s.x), u = Number(c(`right-margin-${e.id}`)?.getAttribute("x1") ?? s.x + s.width), d = Math.min(l, s.x), f = Math.max(u, s.x + s.width) - d;
-			o.setAttribute("fill", "currentColor"), i[`${fi[t[1]]}-${pi[t[2]]}`] = {
+			o.setAttribute("fill", "currentColor"), i[`${pi[t[1]]}-${mi[t[2]]}`] = {
 				svg: o.outerHTML,
 				viewBox: `${d} ${s.y} ${f} ${s.height}`,
 				aspect: f / s.height
@@ -22658,13 +22669,13 @@ function mi(e, t) {
 		variants: i
 	});
 }
-function hi(e) {
+function gi(e) {
 	return ci.get(e) ?? li.map((t) => t(e)).find(Boolean);
 }
-function gi(e) {
-	return Kr(e) || !!hi(e);
+function _i(e) {
+	return Kr(e) || !!gi(e);
 }
-function _i(e, t) {
+function vi(e, t) {
 	if (e.source !== "open" || !t) return oi(e);
 	let n = Vr.symbols[Gr(t)]?.g, r = n ? Vr.glyphs[n]?.f : void 0, i = e.layers[0];
 	if (!r || !i) return oi(e);
@@ -22713,7 +22724,7 @@ var Y = class e {
 			scale: n
 		};
 	}
-}, vi = class e {
+}, yi = class e {
 	constructor(e, t, n, r = "automatic", i = null) {
 		this.systemName = e, this.src = t, this.symbolConfiguration = n, this.renderingMode = r, this.naturalSize = i, this.tintColor = null, this.imageAsset = null;
 	}
@@ -22765,13 +22776,16 @@ var Y = class e {
 		this.registerSymbols = ui;
 	}
 	static {
-		this.registerSymbolProvider = di;
+		this.registerBundledSvgSymbols = di;
 	}
 	static {
-		this.registerSymbolTemplate = mi;
+		this.registerSymbolProvider = fi;
 	}
 	static {
-		this.hasSymbol = gi;
+		this.registerSymbolTemplate = hi;
+	}
+	static {
+		this.hasSymbol = _i;
 	}
 	static {
 		this.hasSystemSymbol = Kr;
@@ -22781,33 +22795,33 @@ var Y = class e {
 		if (s) {
 			let { width: t, height: n } = s;
 			return {
-				svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${n}" width="${t}" height="${n}" overflow="visible" aria-hidden="true">${_i(s, e)}</svg>`,
+				svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${n}" width="${t}" height="${n}" overflow="visible" aria-hidden="true">${vi(s, e)}</svg>`,
 				width: t,
 				height: n,
 				baseline: s.baseline,
 				alignment: s.alignment
 			};
 		}
-		let c = hi(e);
-		if (!c) return bi(e), null;
-		let l = c.variants?.[`${a}-${o}`] ?? c.variants?.[`${a}-medium`] ?? c.variants?.[`regular-${o}`], u = i / 17 * si[o], d = xi(c.height * u), f = xi(l ? d * l.aspect : c.width * u);
+		let c = gi(e);
+		if (!c) return xi(e), null;
+		let l = c.variants?.[`${a}-${o}`] ?? c.variants?.[`${a}-medium`] ?? c.variants?.[`regular-${o}`], u = i / 17 * si[o], d = Si(c.height * u), f = Si(l ? d * l.aspect : c.width * u);
 		return {
 			svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${l?.viewBox ?? c.viewBox}" width="${f}" height="${d}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${l?.svg ?? c.svg}</svg>`,
 			width: f,
 			height: d,
-			baseline: xi((c.baseline ?? 0) * u)
+			baseline: Si((c.baseline ?? 0) * u)
 		};
 	}
-}, yi = /* @__PURE__ */ new Set();
-function bi(e) {
-	yi.has(e) || (yi.add(e), console.warn(`[uikit-lit] No symbol "${e}": not one of the bundled SF Symbols or a registered custom symbol. To bundle another SF Symbol, add it to scripts/sf-symbols/names.txt and run \`npm run symbols:extract\`.`));
+}, bi = /* @__PURE__ */ new Set();
+function xi(e) {
+	bi.has(e) || (bi.add(e), console.warn(`[uikit-lit] No symbol "${e}": not one of the bundled SF Symbols or a registered custom symbol. To bundle another SF Symbol, add it to scripts/sf-symbols/names.txt and run \`npm run symbols:extract\`.`));
 }
-var xi = (e) => Math.round(e * 100) / 100;
-function Si(e) {
-	return e ? e instanceof vi ? e : /^(https?:|data:|blob:|\/|\.\/|\.\.\/)/.test(e) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(e) ? vi.named(e) : vi.systemImage(e.replace(/^sf:/, "")) : null;
+var Si = (e) => Math.round(e * 100) / 100;
+function Ci(e) {
+	return e ? e instanceof yi ? e : /^(https?:|data:|blob:|\/|\.\/|\.\.\/)/.test(e) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(e) ? yi.named(e) : yi.systemImage(e.replace(/^sf:/, "")) : null;
 }
 // node_modules/uikit-lit/dist/foundation/geometry.js
-function Ci(e) {
+function wi(e) {
 	if (e == null) return null;
 	if (typeof e != "string") return e;
 	let t = e.trim().split(/[\s,]+/).map(Number);
@@ -22828,7 +22842,7 @@ function Ci(e) {
 		trailing: t[3] ?? t[1]
 	};
 }
-var wi = (e) => ({
+var Ti = (e) => ({
 	scaleToFill: "fill",
 	scaleAspectFit: "contain",
 	scaleAspectFill: "cover",
@@ -22877,20 +22891,20 @@ G("ui-image-view", class extends W {
 	}
 	get symbolConfiguration() {
 		let e = new Y(this.pointSize, this.symbolWeight, this.symbolScale, this.textStyle);
-		return (Si(this.image)?.symbolConfiguration ?? null ?? new Y()).applying(e).applying(this.preferredSymbolConfiguration);
+		return (Ci(this.image)?.symbolConfiguration ?? null ?? new Y()).applying(e).applying(this.preferredSymbolConfiguration);
 	}
 	traitCollectionDidChange(e) {
-		super.traitCollectionDidChange(e), (Si(this.image)?.imageAsset || Si(this.highlightedImage)?.imageAsset) && this.requestUpdate();
+		super.traitCollectionDidChange(e), (Ci(this.image)?.imageAsset || Ci(this.highlightedImage)?.imageAsset) && this.requestUpdate();
 	}
 	get alignmentRectInsets() {
-		let e = Si(this.image)?.resolved(this.traitCollection) ?? null, t = {
+		let e = Ci(this.image)?.resolved(this.traitCollection) ?? null, t = {
 			top: 0,
 			leading: 0,
 			bottom: 0,
 			trailing: 0
 		};
 		if (!e?.systemName) return t;
-		let n = this.traitCollection, r = vi.renderSymbol(e.systemName, this.symbolConfiguration, n.displayScale, n.isRTL), i = r?.alignment;
+		let n = this.traitCollection, r = yi.renderSymbol(e.systemName, this.symbolConfiguration, n.displayScale, n.isRTL), i = r?.alignment;
 		return !r || !i ? t : {
 			top: i.y,
 			leading: i.x,
@@ -22899,17 +22913,17 @@ G("ui-image-view", class extends W {
 		};
 	}
 	render() {
-		let e = Si(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
+		let e = Ci(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
 		if (!e) return C`<slot></slot>`;
 		if (e.systemName) {
-			let t = this.traitCollection, n = vi.renderSymbol(e.systemName, this.symbolConfiguration, t.displayScale, t.isRTL);
+			let t = this.traitCollection, n = yi.renderSymbol(e.systemName, this.symbolConfiguration, t.displayScale, t.isRTL);
 			return n ? C`<span part="symbol" style="color:${e.tintColor ? j(e.tintColor) : this.renderingMode === "alwaysOriginal" ? "currentColor" : this.tintColor ? j(this.tintColor) : "var(--ui-tint)"};width:${n.width}px;height:${n.height}px;display:block">${Br(n.svg)}</span>` : w;
 		}
-		return C`<img part="image" src=${e.src ?? ""} alt="" style="object-fit:${wi(this.contentMode)}" />`;
+		return C`<img part="image" src=${e.src ?? ""} alt="" style="object-fit:${Ti(this.contentMode)}" />`;
 	}
 });
 // node_modules/uikit-lit/dist/foundation/undo-manager.js
-var Ti = class extends EventTarget {
+var Ei = class extends EventTarget {
 	constructor() {
 		super(...arguments), this.levelsOfUndo = 0, this.groupsByEvent = !0, this.#e = [], this.#t = [], this.#n = null, this.#r = 0, this.#i = !1, this.#a = !1;
 	}
@@ -23032,7 +23046,7 @@ var Ti = class extends EventTarget {
 	static Name(e) {
 		return e;
 	}
-}, Ei = class e {
+}, Di = class e {
 	static {
 		this.default = new e();
 	}
@@ -23068,7 +23082,7 @@ var Ti = class extends EventTarget {
 		for (let e of [...this.#e]) e.name !== null && e.name !== t.name || e.object !== null && e.object !== t.object || e.deliver(t) || (n = !0);
 		n && (this.#e = this.#e.filter((e) => !e.observer || e.observer.deref()));
 	}
-}, Di = {
+}, Oi = {
 	keyboardWillShowNotification: X.Name("UIKeyboardWillShowNotification"),
 	keyboardDidShowNotification: X.Name("UIKeyboardDidShowNotification"),
 	keyboardWillHideNotification: X.Name("UIKeyboardWillHideNotification"),
@@ -23094,14 +23108,14 @@ var Ti = class extends EventTarget {
 		return typeof document < "u" && document.visibilityState === "hidden" ? "background" : "active";
 	}
 	sendAction(e, t = {}) {
-		let n = t.to ?? Oi?.(e) ?? null, r = n ? n[e] : void 0;
+		let n = t.to ?? ki?.(e) ?? null, r = n ? n[e] : void 0;
 		return typeof r == "function" && (r.call(n, t.from ?? null), !0);
 	}
-}, Oi = null;
-function ki(e) {
-	Oi = e;
+}, ki = null;
+function Ai(e) {
+	ki = e;
 }
-var Ai = class {
+var ji = class {
 	static {
 		this.didEnterBackgroundNotification = X.Name("UISceneDidEnterBackgroundNotification");
 	}
@@ -23115,31 +23129,31 @@ var Ai = class {
 		this.willDeactivateNotification = X.Name("UISceneWillDeactivateNotification");
 	}
 };
-function ji(e, t = null) {
-	let n = Ei.default;
+function Mi(e, t = null) {
+	let n = Di.default;
 	e === "background" ? (n.post({
-		name: Ai.willDeactivateNotification,
+		name: ji.willDeactivateNotification,
 		object: t
 	}), n.post({
-		name: Ai.didEnterBackgroundNotification,
+		name: ji.didEnterBackgroundNotification,
 		object: t
 	})) : (n.post({
-		name: Ai.willEnterForegroundNotification,
+		name: ji.willEnterForegroundNotification,
 		object: t
 	}), n.post({
-		name: Ai.didActivateNotification,
+		name: ji.didActivateNotification,
 		object: t
 	}));
 }
-var Mi = !1;
-function Ni() {
-	if (Mi || typeof document > "u" || typeof window > "u" || typeof document.addEventListener != "function") return;
-	Mi = !0;
-	let e = Ei.default, t = document.visibilityState === "hidden", n = () => {
+var Ni = !1;
+function Pi() {
+	if (Ni || typeof document > "u" || typeof window > "u" || typeof document.addEventListener != "function") return;
+	Ni = !0;
+	let e = Di.default, t = document.visibilityState === "hidden", n = () => {
 		t || (t = !0, e.post({
 			name: Z.willResignActiveNotification,
 			object: Z.shared
-		}), ji("background"), e.post({
+		}), Mi("background"), e.post({
 			name: Z.didEnterBackgroundNotification,
 			object: Z.shared
 		}));
@@ -23147,16 +23161,16 @@ function Ni() {
 		t && (t = !1, e.post({
 			name: Z.willEnterForegroundNotification,
 			object: Z.shared
-		}), ji("foreground"), e.post({
+		}), Mi("foreground"), e.post({
 			name: Z.didBecomeActiveNotification,
 			object: Z.shared
 		}));
 	};
 	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" ? n() : r()), window.addEventListener("pagehide", n);
 }
-Ni();
+Pi();
 // node_modules/uikit-lit/dist/tokens/generated/materials.js
-var Pi = {
+var Fi = {
 	dark: {
 		light: {
 			blurRadius: 20,
@@ -24417,7 +24431,7 @@ var Pi = {
 		blendMode: t
 	})),
 	source: "EST"
-}), Fi = {
+}), Ii = {
 	ultraThin: {
 		light: Q(20, 1.8, ["rgba(255,255,255,0.3)"]),
 		dark: Q(20, 1.8, ["rgba(28,28,30,0.35)"])
@@ -24438,12 +24452,12 @@ var Pi = {
 		light: Q(20, 1.8, ["rgba(249,249,249,0.94)"]),
 		dark: Q(20, 1.8, ["rgba(29,29,29,0.94)"])
 	}
-}, Ii = (e) => e.includes("UltraThin") ? Fi.ultraThin : e.includes("Thin") ? Fi.thin : e.includes("Thick") ? Fi.thick : e.includes("Chrome") ? Fi.chrome : e.startsWith("systemMaterial") || e === "regular" ? Fi.regular : e === "prominent" || e === "extraLight" ? Fi.thick : Fi.regular, Li = Pi;
-function Ri(e, t) {
-	let n = Li[e], r = (e.endsWith("Light") || e === "light" || e === "extraLight" ? "light" : e.endsWith("Dark") || e === "dark" || e === "extraDark" ? "dark" : null) ?? (t ? "dark" : "light");
-	return n?.[r] ?? Ii(e)[r];
+}, Li = (e) => e.includes("UltraThin") ? Ii.ultraThin : e.includes("Thin") ? Ii.thin : e.includes("Thick") ? Ii.thick : e.includes("Chrome") ? Ii.chrome : e.startsWith("systemMaterial") || e === "regular" ? Ii.regular : e === "prominent" || e === "extraLight" ? Ii.thick : Ii.regular, Ri = Fi;
+function zi(e, t) {
+	let n = Ri[e], r = (e.endsWith("Light") || e === "light" || e === "extraLight" ? "light" : e.endsWith("Dark") || e === "dark" || e === "extraDark" ? "dark" : null) ?? (t ? "dark" : "light");
+	return n?.[r] ?? Li(e)[r];
 }
-function zi(e, t, n = 0, r = .5, i = .3) {
+function Bi(e, t, n = 0, r = .5, i = .3) {
 	if (e.length < 2) return {
 		a: 1,
 		b: n
@@ -24465,10 +24479,10 @@ function zi(e, t, n = 0, r = .5, i = .3) {
 		b: (l - f * c) / s
 	};
 }
-function Bi(e, t) {
-	let n = Ri(e, t), r = [`blur(${Math.round(n.blurRadius * 10) / 10}px)`];
+function Vi(e, t) {
+	let n = zi(e, t), r = [`blur(${Math.round(n.blurRadius * 10) / 10}px)`];
 	if (n.luminanceCurve && n.luminanceCurve.length >= 2) {
-		let { a: e, b: i } = zi(n.luminanceCurve, n.luminanceAmount ?? 1, n.brightness ?? 0, +!t), a = Math.max(.01, 2 * i + e), o = Math.max(.01, e / a), s = Math.min(12, n.saturation / (o * a)), c = (e) => Math.round(e * 1e3) / 1e3;
+		let { a: e, b: i } = Bi(n.luminanceCurve, n.luminanceAmount ?? 1, n.brightness ?? 0, +!t), a = Math.max(.01, 2 * i + e), o = Math.max(.01, e / a), s = Math.min(12, n.saturation / (o * a)), c = (e) => Math.round(e * 1e3) / 1e3;
 		r.push(`contrast(${c(o)})`, `brightness(${c(a)})`, `saturate(${c(s)})`);
 	} else r.push(`saturate(${n.saturation})`), n.brightness && r.push(`brightness(${1 + n.brightness})`);
 	let i = n.overlays.filter((e) => e.blendMode === "normal").map((e) => e.color), a = i.length ? i.reverse().map((e) => `linear-gradient(${e}, ${e})`).join(", ") : "transparent";
@@ -24478,7 +24492,7 @@ function Bi(e, t) {
 	};
 }
 // node_modules/uikit-lit/dist/components/templates/window.js
-function Vi(e) {
+function Hi(e) {
 	let t = e.modifierFlags.filter((e) => e !== "command"), n = e.input.toLowerCase();
 	return t.length === 0 ? [
 		"z",
@@ -24488,14 +24502,14 @@ function Vi(e) {
 		"a"
 	].includes(n) : n === "z" && t.length === 1 && t[0] === "shift";
 }
-var Hi = {
+var Ui = {
 	phone: 336,
 	pad: 405.5
 };
-function Ui(e, t, n) {
-	return !e || t !== "portrait" ? 0 : n === "phone" ? Hi.phone : n === "pad" ? Hi.pad : 0;
+function Wi(e, t, n) {
+	return !e || t !== "portrait" ? 0 : n === "phone" ? Ui.phone : n === "pad" ? Ui.pad : 0;
 }
-function Wi(e, t) {
+function Gi(e, t) {
 	return {
 		x: 0,
 		y: e.height - t,
@@ -24503,7 +24517,7 @@ function Wi(e, t) {
 		height: t
 	};
 }
-var Gi = class e extends W {
+var Ki = class e extends W {
 	static {
 		this.properties = {
 			...W.properties,
@@ -24576,7 +24590,7 @@ var Gi = class e extends W {
 		super(), this.device = null, this.orientation = "portrait", this.userInterfaceIdiom = "pad", this.userInterfaceStyle = "unspecified", this.layoutDirection = "leftToRight", this.showsStatusBar = !0, this.showsHomeIndicator = !0, this.bezel = !1, this.statusBarStyle = "default", this.drawsSystemChrome = !0, this.recededByPresentation = !1, this.measured = {
 			width: 0,
 			height: 0
-		}, this.windowUndoManager = new Ti(), this.hudCommands = null, this.hudTimer = 0, this.makeKey = () => {
+		}, this.windowUndoManager = new Ei(), this.hudCommands = null, this.hudTimer = 0, this.makeKey = () => {
 			e.keyWindow = this;
 		}, this.onKeyDown = (t) => {
 			if (e.keyWindow !== this || t.defaultPrevented) return;
@@ -24589,7 +24603,7 @@ var Gi = class e extends W {
 			}
 			clearTimeout(this.hudTimer), this.hudCommands = null;
 			let n = this.focusedElement(), r = !!n && (n.tagName === "INPUT" || n.tagName === "TEXTAREA" || n.isContentEditable);
-			for (let e of this.responderChainCommands()) if (e.matches(t) && (!r || e.wantsPriorityOverSystemBehavior || e.modifierFlags.includes("command") && !Vi(e))) {
+			for (let e of this.responderChainCommands()) if (e.matches(t) && (!r || e.wantsPriorityOverSystemBehavior || e.modifierFlags.includes("command") && !Hi(e))) {
 				t.preventDefault(), e.action(e);
 				return;
 			}
@@ -24619,11 +24633,11 @@ var Gi = class e extends W {
 				"submit"
 			].includes(e.type));
 			if (!r && t && this.keyboardHeight && e instanceof HTMLElement && e.tagName !== "BODY" && !(e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement)) return;
-			let i = this.isScreenWindow ? 0 : Ui(r, this.orientation, this.idiom);
+			let i = this.isScreenWindow ? 0 : Wi(r, this.orientation, this.idiom);
 			if (i === this.keyboardHeight) return;
 			let a = this.keyboardHeight;
 			this.keyboardHeight = i, this.style.setProperty("--ui-keyboard-height", `${i}px`), ar();
-			let o = Wi(this.screenSize, i || a), s = { [Di.keyboardFrameEndUserInfoKey]: o }, c = Ei.default, [l, u] = i ? [Di.keyboardWillShowNotification, Di.keyboardDidShowNotification] : [Di.keyboardWillHideNotification, Di.keyboardDidHideNotification];
+			let o = Gi(this.screenSize, i || a), s = { [Oi.keyboardFrameEndUserInfoKey]: o }, c = Di.default, [l, u] = i ? [Oi.keyboardWillShowNotification, Oi.keyboardDidShowNotification] : [Oi.keyboardWillHideNotification, Oi.keyboardDidHideNotification];
 			c.post({
 				name: l,
 				object: null,
@@ -24770,32 +24784,32 @@ var Gi = class e extends W {
 		]) this.style.setProperty(`--ui-safe-area-${e}`, r ? `env(safe-area-inset-${e}, 0px)` : `${n[e]}px`);
 		this.setAttribute("idiom", this.idiom);
 		let i = this.traitCollection.isDark, a = this.statusBarStyle === "lightContent" || this.recededByPresentation ? "#fff" : this.statusBarStyle === "darkContent" ? "#000" : i ? "#fff" : "#000", o = this.idiom === "phone", s = o && this.device && A[this.device].safeTop >= 59 && this.orientation === "portrait", c = this.device ? A[this.device].statusBar : n.top, l = this.drawsSystemChrome && this.showsStatusBar && n.top > 0 ? C`<div class="status" part="status-bar" style="height:${c}px;color:${a};--_sb-pad:${o ? "51px" : "20px"};--_sb-pad-r:${o ? "33px" : "20px"}">
-        <span>${o ? Ki(/* @__PURE__ */ new Date()) : C`${Ki(/* @__PURE__ */ new Date())}&nbsp;&nbsp;${qi(/* @__PURE__ */ new Date())}`}</span>
+        <span>${o ? qi(/* @__PURE__ */ new Date()) : C`${qi(/* @__PURE__ */ new Date())}&nbsp;&nbsp;${Ji(/* @__PURE__ */ new Date())}`}</span>
         ${s ? C`<span class="island"></span>` : w}
         <span class="right">${o ? C`<ui-image-view image="cellularbars" point-size="14.7" tint-color=${a}></ui-image-view>` : w}
           <ui-image-view image="wifi" point-size="15" tint-color=${a}></ui-image-view>
           ${o ? w : C`<span>100%</span>`}
-          <ui-image-view image="battery.100" point-size="${o ? 19 : 17}" tint-color=${a}></ui-image-view></span></div>` : w, u = this.drawsSystemChrome && this.showsHomeIndicator && n.bottom > 0 ? C`<div class="home" part="home-indicator" style="-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);background:${i ? "linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.10))" : "linear-gradient(rgba(0,0,0,.69),rgba(0,0,0,.52))"}"></div>` : w, d = Bi("systemThickMaterial", i);
+          <ui-image-view image="battery.100" point-size="${o ? 19 : 17}" tint-color=${a}></ui-image-view></span></div>` : w, u = this.drawsSystemChrome && this.showsHomeIndicator && n.bottom > 0 ? C`<div class="home" part="home-indicator" style="-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);background:${i ? "linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.10))" : "linear-gradient(rgba(0,0,0,.69),rgba(0,0,0,.52))"}"></div>` : w, d = Vi("systemThickMaterial", i);
 		return C`<div class="content" part="content"><slot></slot></div>${l}${u}${this.hudCommands ? C`<div class="hud" part="shortcuts-hud" role="dialog" aria-label="Keyboard Shortcuts"
         style="background:${d.background};-webkit-backdrop-filter:${d.backdrop};backdrop-filter:${d.backdrop}">
         ${this.hudCommands.map((e) => C`<div class="hud-row"><span>${e.discoverabilityTitle}</span><span class="hud-key">${e.shortcutDisplay}</span></div>`)}</div>` : w}`;
 	}
 };
-function Ki(e, t) {
+function qi(e, t) {
 	let n = new Intl.DateTimeFormat(t, { hour: "numeric" }).resolvedOptions().hourCycle, r = n === "h23" || n === "h24";
 	return new Intl.DateTimeFormat(t, {
 		hour: r ? "2-digit" : "numeric",
 		minute: "2-digit"
 	}).formatToParts(e).filter((e) => e.type !== "dayPeriod").map((e) => e.value).join("").trim();
 }
-function qi(e, t) {
+function Ji(e, t) {
 	return new Intl.DateTimeFormat(t, {
 		weekday: "short",
 		day: "numeric",
 		month: "short"
 	}).format(e).replace(/,/g, "");
 }
-G("ui-window", Gi), ki((e) => (Gi.keyWindow?.isConnected ? Gi.keyWindow : typeof document < "u" ? document.querySelector("ui-window") : null)?.responderFor(e) ?? null), class e {
+G("ui-window", Ki), Ai((e) => (Ki.keyWindow?.isConnected ? Ki.keyWindow : typeof document < "u" ? document.querySelector("ui-window") : null)?.responderFor(e) ?? null), class e {
 	constructor() {
 		this.systemName = "iOS", this.systemVersion = "18.6";
 	}
@@ -24803,7 +24817,7 @@ G("ui-window", Gi), ki((e) => (Gi.keyWindow?.isConnected ? Gi.keyWindow : typeof
 		this.current = new e();
 	}
 	get window() {
-		return Gi.keyWindow?.isConnected ? Gi.keyWindow : typeof document < "u" && typeof document.querySelector == "function" ? document.querySelector("ui-window") : null;
+		return Ki.keyWindow?.isConnected ? Ki.keyWindow : typeof document < "u" && typeof document.querySelector == "function" ? document.querySelector("ui-window") : null;
 	}
 	get userInterfaceIdiom() {
 		return this.window?.idiom ?? "phone";
@@ -24819,7 +24833,7 @@ G("ui-window", Gi), ki((e) => (Gi.keyWindow?.isConnected ? Gi.keyWindow : typeof
 		this.main = new e();
 	}
 	get window() {
-		return Gi.keyWindow?.isConnected ? Gi.keyWindow : typeof document < "u" && typeof document.querySelector == "function" ? document.querySelector("ui-window") : null;
+		return Ki.keyWindow?.isConnected ? Ki.keyWindow : typeof document < "u" && typeof document.querySelector == "function" ? document.querySelector("ui-window") : null;
 	}
 	get bounds() {
 		let e = this.window?.screenSize ?? {
@@ -25050,7 +25064,7 @@ G("ui-shape", class extends Ye {
 	}
 });
 // node_modules/uikit-lit/dist/components/atoms/button.js
-var Ji = class e {
+var Yi = class e {
 	constructor(e) {
 		this.style = e, this.title = null, this.subtitle = null, this.image = null, this.imagePlacement = "leading", this.imagePadding = null, this.titlePadding = null, this.titleAlignment = "automatic", this.titleLineBreakMode = "byTruncatingTail", this.buttonSize = "medium", this.cornerStyle = "dynamic", this.baseForegroundColor = null, this.baseBackgroundColor = null, this.contentInsets = null, this.showsActivityIndicator = !1, this.indicator = "automatic", this.preferredSymbolConfigurationForImage = null, this.background = {}, this.automaticallyUpdateForSelection = !0;
 	}
@@ -25081,12 +25095,12 @@ var Ji = class e {
 };
 G("ui-button", class extends $ {
 	static {
-		this.Configuration = Ji;
+		this.Configuration = Yi;
 	}
 	static {
 		this.properties = {
 			...$.properties,
-			configuration: { converter: { fromAttribute: (e) => e ? new Ji(e) : null } },
+			configuration: { converter: { fromAttribute: (e) => e ? new Yi(e) : null } },
 			buttonType: { attribute: "button-type" },
 			buttonRole: { attribute: "button-role" },
 			title: {},
@@ -25108,7 +25122,7 @@ G("ui-button", class extends $ {
 			baseBackgroundColor: { attribute: "base-background-color" },
 			contentInsets: {
 				attribute: "content-insets",
-				converter: { fromAttribute: (e) => Ci(e) }
+				converter: { fromAttribute: (e) => wi(e) }
 			},
 			showsActivityIndicator: {
 				type: Boolean,
@@ -25154,7 +25168,7 @@ G("ui-button", class extends $ {
 	get effectiveConfiguration() {
 		let e = this.configuration;
 		if (!e) return null;
-		let t = Object.assign(new Ji(e.style), e);
+		let t = Object.assign(new Yi(e.style), e);
 		return this.title && (t.title = this.title), this.subtitle != null && (t.subtitle = this.subtitle), this.image != null && (t.image = this.image), this.imagePlacement && (t.imagePlacement = this.imagePlacement), this.imagePadding != null && (t.imagePadding = this.imagePadding), this.titlePadding != null && (t.titlePadding = this.titlePadding), this.titleAlignment && (t.titleAlignment = this.titleAlignment), this.buttonSize && (t.buttonSize = this.buttonSize), this.cornerStyle && (t.cornerStyle = this.cornerStyle), this.baseForegroundColor && (t.baseForegroundColor = this.baseForegroundColor), this.baseBackgroundColor && (t.baseBackgroundColor = this.baseBackgroundColor), this.contentInsets && (t.contentInsets = this.contentInsets), this.showsActivityIndicator && (t.showsActivityIndicator = !0), this.indicator && (t.indicator = this.indicator), (this.symbolPointSize || this.symbolWeight || this.symbolScale) && (t.preferredSymbolConfigurationForImage = new Y(this.symbolPointSize, this.symbolWeight ?? "unspecified", this.symbolScale ?? "unspecified").applying(e.preferredSymbolConfigurationForImage)), t;
 	}
 	updated(e) {
@@ -25266,7 +25280,7 @@ G("ui-button", class extends $ {
 	}
 });
 // node_modules/uikit-lit/dist/foundation/timing.js
-function Yi(e, t = 0, n = 0) {
+function Xi(e, t = 0, n = 0) {
 	return {
 		mass: 1,
 		stiffness: (2 * Math.PI / e) ** 2,
@@ -25274,7 +25288,7 @@ function Yi(e, t = 0, n = 0) {
 		initialVelocity: n
 	};
 }
-function Xi(e, t = .5, n = 0) {
+function Zi(e, t = .5, n = 0) {
 	let r = (2 * Math.PI / t) ** 2;
 	return {
 		mass: 1,
@@ -25283,7 +25297,7 @@ function Xi(e, t = .5, n = 0) {
 		initialVelocity: n
 	};
 }
-function Zi(e, t) {
+function Qi(e, t) {
 	let n = Math.sqrt(e.stiffness / e.mass), r = e.damping / (2 * Math.sqrt(e.stiffness * e.mass)), i = -e.initialVelocity, a;
 	if (r < 1) {
 		let e = n * Math.sqrt(1 - r * r);
@@ -25295,32 +25309,32 @@ function Zi(e, t) {
 	}
 	return 1 - a;
 }
-function Qi(e, t = .001) {
+function $i(e, t = .001) {
 	let n = 0;
-	for (let r = 0; r < 10; r += 1 / 120) Math.abs(1 - Zi(e, r)) > t && (n = r);
+	for (let r = 0; r < 10; r += 1 / 120) Math.abs(1 - Qi(e, r)) > t && (n = r);
 	return Math.max(1 / 60, n + 1 / 120);
 }
-function $i(e, t = 60) {
-	let n = Qi(e), r = [];
+function ea(e, t = 60) {
+	let n = $i(e), r = [];
 	for (let i = 0; i <= t; i++) {
 		let a = i / t * n;
-		r.push((Math.round(Zi(e, a) * 1e4) / 1e4).toString());
+		r.push((Math.round(Qi(e, a) * 1e4) / 1e4).toString());
 	}
 	return r[r.length - 1] = "1", {
 		easing: `linear(${r.join(", ")})`,
 		duration: Math.round(n * 1e3)
 	};
 }
-var ea = {
-	navigationPush: Xi(1, .35),
-	sheet: Yi(.5, 0),
-	alert: Yi(.4, 0),
-	menu: Yi(.42, .18),
-	switchToggle: Yi(.35, .1),
-	segmentSelection: Yi(.3, 0)
+var ta = {
+	navigationPush: Zi(1, .35),
+	sheet: Xi(.5, 0),
+	alert: Xi(.4, 0),
+	menu: Xi(.42, .18),
+	switchToggle: Xi(.35, .1),
+	segmentSelection: Xi(.3, 0)
 };
-function ta(e, t = "transform, opacity") {
-	let { easing: n, duration: r } = $i(ea[e]);
+function na(e, t = "transform, opacity") {
+	let { easing: n, duration: r } = ea(ta[e]);
 	return t.split(",").map((e) => `${e.trim()} ${r}ms ${n}`).join(", ");
 }
 G("ui-switch", class extends $ {
@@ -25389,23 +25403,23 @@ G("ui-switch", class extends $ {
 		super.updated(e), this.setAttribute("role", "switch"), this.setAttribute("aria-checked", String(this.isOn));
 	}
 	render() {
-		let e = j(this.onTintColor, "var(--ui-color-system-blue)"), t = j(this.thumbTintColor, "#FFFFFF"), n = "calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset))", r = this.pressed ? `calc(${n} + 7px)` : n, i = this.isOn ? `calc(100% - var(--ui-m-switch-thumb-inset) - ${r})` : "var(--ui-m-switch-thumb-inset)", a = ta("switchToggle", "left, width");
+		let e = j(this.onTintColor, "var(--ui-color-system-blue)"), t = j(this.thumbTintColor, "#FFFFFF"), n = "calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset))", r = this.pressed ? `calc(${n} + 7px)` : n, i = this.isOn ? `calc(100% - var(--ui-m-switch-thumb-inset) - ${r})` : "var(--ui-m-switch-thumb-inset)", a = na("switchToggle", "left, width");
 		return C`<div class="track" part="track" style="background:${this.isOn ? e : "var(--ui-color-secondary-system-fill)"}"></div>
       <div class="clip"><div class="thumb" part="thumb" style="--_thumb:${t};width:${r};inset-inline-start:${i};transition:${a.replace(/left/g, "inset-inline-start")}"></div></div>`;
 	}
 });
 // node_modules/uikit-lit/dist/foundation/calendar.js
-var na = {
+var ra = {
 	day: 864e5,
 	hour: 36e5,
 	minute: 6e4,
 	second: 1e3
-}, ra = (e) => Date.UTC(e.getFullYear(), e.getMonth(), e.getDate(), e.getHours(), e.getMinutes(), e.getSeconds(), e.getMilliseconds()), ia = class {
+}, ia = (e) => Date.UTC(e.getFullYear(), e.getMonth(), e.getDate(), e.getHours(), e.getMinutes(), e.getSeconds(), e.getMilliseconds()), aa = class {
 	constructor() {
 		this.identifier = "gregorian", this.timeZone = typeof Intl < "u" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
 	}
 	static get current() {
-		return aa;
+		return oa;
 	}
 	get firstWeekday() {
 		try {
@@ -25432,9 +25446,9 @@ var na = {
 				case "weekday":
 					t.setDate(t.getDate() + e.value);
 					break;
-				case "hour": return new Date(t.getTime() + e.value * na.hour);
-				case "minute": return new Date(t.getTime() + e.value * na.minute);
-				case "second": return new Date(t.getTime() + e.value * na.second);
+				case "hour": return new Date(t.getTime() + e.value * ra.hour);
+				case "minute": return new Date(t.getTime() + e.value * ra.minute);
+				case "second": return new Date(t.getTime() + e.value * ra.second);
 				case "nanosecond": return new Date(t.getTime() + e.value / 1e6);
 				default: return null;
 			}
@@ -25472,7 +25486,7 @@ var na = {
 			}
 			return n;
 		}
-		let a = ra(i) - ra(r), o = Math.sign(a), s = Math.abs(a);
+		let a = ia(i) - ia(r), o = Math.sign(a), s = Math.abs(a);
 		if (e.includes("year") || e.includes("month")) {
 			let t = (i.getFullYear() - r.getFullYear()) * 12 + (i.getMonth() - r.getMonth()), a = this.date({
 				byAdding: "month",
@@ -25485,7 +25499,7 @@ var na = {
 				value: (n.year ?? 0) * 12 + (n.month ?? 0),
 				to: r
 			});
-			s = Math.abs(ra(i) - ra(c));
+			s = Math.abs(ia(i) - ia(c));
 		}
 		for (let t of [
 			"day",
@@ -25494,8 +25508,8 @@ var na = {
 			"second"
 		]) {
 			if (!e.includes(t)) continue;
-			let r = Math.floor(s / na[t]);
-			n[t] = r * o || 0, s -= r * na[t];
+			let r = Math.floor(s / ra[t]);
+			n[t] = r * o || 0, s -= r * ra[t];
 		}
 		return n;
 	}
@@ -25516,7 +25530,7 @@ var na = {
 			to: /* @__PURE__ */ new Date()
 		}) });
 	}
-}, aa = new ia(), oa = class extends W {
+}, oa = new aa(), sa = class extends W {
 	constructor() {
 		super(...arguments), this.isPresented = !1, this.dimsBackground = !0, this.phase = "hidden", this.#e = (e) => {
 			e.key === "Escape" && this.isPresented && (e.preventDefault(), e.stopPropagation(), this.dismiss());
@@ -25582,11 +25596,11 @@ var na = {
 		let t = Tr(this, "ui-window")?.querySelector(":scope > :not(ui-alert-controller):not(ui-sheet):not(ui-menu):not(ui-popover)");
 		t && "tintAdjustmentMode" in t && (t.tintAdjustmentMode = e ? "dimmed" : "automatic");
 	}
-}, sa = (e, t) => e.left - t.left + e.width / 2;
-G("ui-popover", class extends oa {
+}, ca = (e, t) => e.left - t.left + e.width / 2;
+G("ui-popover", class extends sa {
 	static {
 		this.properties = {
-			...oa.properties,
+			...sa.properties,
 			source: { attribute: !1 },
 			sourceSelector: { attribute: "source-selector" },
 			permittedArrowDirections: { attribute: "permitted-arrow-directions" },
@@ -25611,8 +25625,8 @@ G("ui-popover", class extends oa {
 	}
 	static {
 		this.styles = [
-			oa.baseStyles,
-			oa.presentationStyles,
+			sa.baseStyles,
+			sa.presentationStyles,
 			h`
     .catcher { position: absolute; inset: 0; }
     /* Popover content is clear of every screen edge: no safe areas. */
@@ -25658,7 +25672,7 @@ G("ui-popover", class extends oa {
 		if (!this.isPresented && this.phase === "hidden") return w;
 		let e = this.getBoundingClientRect(), t = this.anchorRect(), n = this.preferredContentWidth, r = this.querySelector(":scope > *"), i = this.preferredContentHeight || Math.min(r?.scrollHeight || 300, e.height - 80);
 		if (this.overlay && t) {
-			let n = this.traitCollection.isDark, r = sa(t, e) - 159.5 + 319 > e.width - 16 ? 16 : Math.max(16, sa(t, e) - 159.5), i = t.top - e.top - 9 - 332, a = n ? "rgba(43,43,43,0.94)" : "rgba(243,245,244,0.94)", o = "blur(20px) saturate(1.8)";
+			let n = this.traitCollection.isDark, r = ca(t, e) - 159.5 + 319 > e.width - 16 ? 16 : Math.max(16, ca(t, e) - 159.5), i = t.top - e.top - 9 - 332, a = n ? "rgba(43,43,43,0.94)" : "rgba(243,245,244,0.94)", o = "blur(20px) saturate(1.8)";
 			return C`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
         <div class="pop overlay" part="popover" style="left:${r}px;top:${i}px;width:${319}px;height:${332}px">
           <div class="ov-shadow"></div>
@@ -25684,10 +25698,11 @@ G("ui-popover", class extends oa {
 	}
 });
 // node_modules/uikit-lit/dist/components/atoms/date-picker.js
-var ca = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), la = (e, t) => !!e && !!t && e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate();
+var la = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), ua = (e, t) => !!e && !!t && e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate();
+// scripts/uikit-entry.js
 G("ui-date-picker", class extends $ {
 	constructor() {
-		super(...arguments), this.date = ca(/* @__PURE__ */ new Date()), this.minimumDate = null, this.maximumDate = null, this.preferredDatePickerStyle = "automatic", this.datePickerMode = "date", this.touchTargets = !1, this.shownMonth = new Date((/* @__PURE__ */ new Date()).getFullYear(), (/* @__PURE__ */ new Date()).getMonth(), 1), this.calendarPopover = null;
+		super(...arguments), this.date = la(/* @__PURE__ */ new Date()), this.minimumDate = null, this.maximumDate = null, this.preferredDatePickerStyle = "automatic", this.datePickerMode = "date", this.touchTargets = !1, this.shownMonth = new Date((/* @__PURE__ */ new Date()).getFullYear(), (/* @__PURE__ */ new Date()).getMonth(), 1), this.calendarPopover = null;
 	}
 	static {
 		this.properties = {
@@ -25787,7 +25802,7 @@ G("ui-date-picker", class extends $ {
 		return this.preferredDatePickerStyle === "inline" ? "inline" : "compact";
 	}
 	inRange(e) {
-		return (!this.minimumDate || e >= ca(this.minimumDate)) && (!this.maximumDate || e <= ca(this.maximumDate));
+		return (!this.minimumDate || e >= la(this.minimumDate)) && (!this.maximumDate || e <= la(this.maximumDate));
 	}
 	pick(e) {
 		this.inRange(e) && (this.date = e, this.sendActions("valueChanged", { date: e }));
@@ -25806,14 +25821,14 @@ G("ui-date-picker", class extends $ {
 		}, { once: !0 }), e.append(t), this.calendarPopover = t, this.requestUpdate(), requestAnimationFrame(() => t.present());
 	}
 	renderCalendar() {
-		let e = this.shownMonth, t = new Date(e.getFullYear(), e.getMonth(), 1), n = new Date(e.getFullYear(), e.getMonth() + 1, 0).getDate(), r = ia.current.firstWeekday - 1, i = (t.getDay() - r + 7) % 7, a = ca(/* @__PURE__ */ new Date()), o = new Intl.DateTimeFormat(void 0, {
+		let e = this.shownMonth, t = new Date(e.getFullYear(), e.getMonth(), 1), n = new Date(e.getFullYear(), e.getMonth() + 1, 0).getDate(), r = aa.current.firstWeekday - 1, i = (t.getDay() - r + 7) % 7, a = la(/* @__PURE__ */ new Date()), o = new Intl.DateTimeFormat(void 0, {
 			month: "long",
 			year: "numeric"
 		}), s = new Intl.DateTimeFormat(void 0, {
 			weekday: "long",
 			day: "numeric",
 			month: "long"
-		}), c = new Intl.DateTimeFormat(void 0, { weekday: "short" }), l = Array.from({ length: 7 }, (e, t) => c.format(new Date(2023, 0, 1 + r + t)).slice(0, 3)), u = new Date(e.getFullYear(), e.getMonth() - 1, 1), d = new Date(e.getFullYear(), e.getMonth() + 1, 1), f = !!this.minimumDate && new Date(e.getFullYear(), e.getMonth(), 0) < ca(this.minimumDate), p = !!this.maximumDate && d > ca(this.maximumDate), m = o.format(e);
+		}), c = new Intl.DateTimeFormat(void 0, { weekday: "short" }), l = Array.from({ length: 7 }, (e, t) => c.format(new Date(2023, 0, 1 + r + t)).slice(0, 3)), u = new Date(e.getFullYear(), e.getMonth() - 1, 1), d = new Date(e.getFullYear(), e.getMonth() + 1, 1), f = !!this.minimumDate && new Date(e.getFullYear(), e.getMonth(), 0) < la(this.minimumDate), p = !!this.maximumDate && d > la(this.maximumDate), m = o.format(e);
 		return C`<div class="cal" part="calendar">
       <div class="head">
         ${this.touchTargets ? C`<span class="month" data-testid="date-picker-month" aria-live="polite"><span class="t">${m}</span></span>` : C`<button class="month" aria-label="Show year picker"><span class="t">${m}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>`}
@@ -25830,7 +25845,7 @@ G("ui-date-picker", class extends $ {
         ${Array.from({ length: i }, () => C`<span></span>`)}
         ${Array.from({ length: n }, (t, n) => {
 			let r = new Date(e.getFullYear(), e.getMonth(), n + 1);
-			return C`<button class=${`day ${la(r, a) ? "today" : ""} ${la(r, this.date) ? "selected" : ""}`} role="gridcell" data-testid="date-picker-day-${r.getFullYear()}-${r.getMonth() + 1}-${r.getDate()}" aria-label=${s.format(r)} aria-selected=${la(r, this.date)} ?disabled=${!this.inRange(r)} @click=${() => this.pick(r)}><span class="c">${n + 1}</span></button>`;
+			return C`<button class=${`day ${ua(r, a) ? "today" : ""} ${ua(r, this.date) ? "selected" : ""}`} role="gridcell" data-testid="date-picker-day-${r.getFullYear()}-${r.getMonth() + 1}-${r.getDate()}" aria-label=${s.format(r)} aria-selected=${ua(r, this.date)} ?disabled=${!this.inRange(r)} @click=${() => this.pick(r)}><span class="c">${n + 1}</span></button>`;
 		})}
       </div></div>`;
 	}
@@ -25839,10 +25854,4 @@ G("ui-date-picker", class extends $ {
 		let e = this.date ? new Intl.DateTimeFormat(void 0, { dateStyle: "medium" }).format(this.date) : "";
 		return C`<button class="pill ${this.calendarPopover ? "open" : ""}" part="date" @click=${() => this.openPopover()}>${e || w}</button>`;
 	}
-});
-// scripts/uikit-entry.js
-var ua = new DOMParser().parseFromString("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z\"/></svg>", "image/svg+xml").documentElement;
-vi.registerSymbols({ "flag.fill": {
-	viewBox: ua.getAttribute("viewBox"),
-	svg: `<g fill="currentColor">${ua.innerHTML}</g>`
-} });
+}), yi.registerBundledSvgSymbols({ "flag.fill": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z\"/></svg>" });
