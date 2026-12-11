@@ -26,22 +26,22 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 h1:focus, h2:focus { outline: none; }
 h1, h2, h3, p { margin: 0; }
 .workspace {
-  height: 100%; display: grid; gap: 1px; background: var(--line);
-  grid-template-columns: clamp(226px, 24vw, 310px) minmax(0, 1.06fr) minmax(0, 1fr);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  position: relative; isolation: isolate;
+  --ui-workspace-primary-width: min(270px, 27vw);
+  --ui-workspace-list-width: min(390px, 38vw);
+  --ui-workspace-overlay-width: 320px;
+  --ui-workspace-surface: var(--canvas);
+  --ui-workspace-separator: var(--line);
+  --ui-list-selection-label: var(--ink);
 }
-.pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .library { background: var(--soft); }
 .todos { background: var(--surface); }
 .inspector { background: var(--canvas); }
-.scroll-area { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ui-workspace-scroll { scrollbar-width: thin; }
 .pane-header, .board-toolbar { display: flex; align-items: center; min-height: 55px; flex-shrink: 0; padding-inline: 15px; }
 .pane-header { position: relative; justify-content: center; }
 .pane-header h2 { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
 .board-toolbar { justify-content: space-between; }
 .board-toolbar .list-actions { margin-inline-start: auto; }
-.lists-control, .library-back, .detail-back, .scrim { display: none; }
 .lists-surface { padding: 17px 15px; flex: 1; }
 .smart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
 .smart-card {
@@ -62,7 +62,7 @@ h1, h2, h3, p { margin: 0; }
 .lists-surface h3, .field-label { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .005em; }
 .lists-surface h3 { margin: 25px 4px 8px; }
 .personal-list {
-  display: flex; align-items: center; gap: 10px; padding: 7px 9px; min-height: 44px; width: 100%; text-align: start;
+  padding-inline: 9px;
   border: 1px solid transparent; border-radius: 6px; font-size: 14px;
 }
 .personal-list .scope-icon { height: 24px; width: 24px; border-radius: 5px; background: color-mix(in srgb,var(--accent) 13%,var(--surface)); }
@@ -75,7 +75,7 @@ h1, h2, h3, p { margin: 0; }
 .task-row { display: flex; align-items: flex-start; padding-inline: 7px 14px; position: relative; }
 .task-row::after { content: ""; height: 1px; background: var(--ui-color-separator); position: absolute; bottom: 0; inset-inline: 51px 16px; }
 .task-row[data-selected="true"] { background: color-mix(in srgb,var(--blue) 11%,var(--surface)); }
-.todo-check { width: 44px; height: 44px; margin-top: 5px; flex: none; display: grid; place-items: center; border-radius: 6px; }
+.todo-check { width: 44px; height: 44px; align-self: center; flex: none; display: grid; place-items: center; border-radius: 6px; }
 .check-ring { width: 20px; height: 20px; border: 1.5px solid var(--accent-text); border-radius: 50%; display: grid; place-items: center; }
 .todo-check[aria-checked="true"] .check-ring { background: var(--accent-text); color: var(--surface); }
 .task-button { min-width: 0; flex: 1; display: flex; align-items: center; justify-content: space-between; text-align: start; gap: 12px; padding: 12px 2px; min-height: 52px; }
@@ -118,8 +118,12 @@ ui-switch::before { content: ""; position: absolute; inset: -12px -5px; }
 .undo span { margin-inline-end: auto; }
 .field-error:not(:empty) { font-size: 13px; color: var(--danger); padding: 6px 7px; }
 .sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
-dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; width: min(390px,calc(100% - 32px)); padding: 20px; max-height: calc(100dvh - 30px); overflow-y: auto; box-shadow: 0 14px 54px #0003; }
-dialog::backdrop { background: #0006; }
+.ui-sheet {
+  --ui-sheet-max-width: 390px;
+  --ui-sheet-surface: var(--surface);
+  --ui-sheet-label: var(--ink);
+  --ui-sheet-separator: var(--line);
+}
 dialog h2 { font-size: 21px; letter-spacing: -.035em; margin-bottom: 16px; }
 dialog label { display: block; margin: 12px 0 5px; font-size: 14px; font-weight: 550; }
 dialog input, dialog select { width: 100%; }
@@ -130,25 +134,20 @@ dialog input, dialog select { width: 100%; }
 @media (hover: hover) {
   .task-row:hover, .personal-list:hover, .smart-card:hover, .attribute:is(button):hover, .delete-row:hover { background: color-mix(in srgb,var(--blue) 7%,var(--surface)); }
 }
-@media (max-width: 899px) {
-  .workspace { grid-template-columns: minmax(0, .86fr) minmax(0,1.14fr); }
-  .lists-control { display: inline-flex; }
-  .library { display: none; }
-  .workspace[data-pane="lists"] .library { display: flex; position: absolute; inset-block: 0; inset-inline-start: 0; width: min(320px,100%); z-index: 3; box-shadow: 8px 0 25px #0002; }
-  .workspace[data-pane="lists"] .scrim { display: block; position: absolute; inset: 0; background: #0004; z-index: 2; width: 100%; }
-  .library-back { display: inline-flex; position: absolute; inset-inline-start: 10px; }
-}
-@media (max-width: 699px) {
-  .workspace { display: flex; }
-  .pane { width: 100%; }
-  .workspace .pane, .workspace[data-pane="lists"] .scrim { display: none; }
-  .workspace[data-pane="board"] .todos, .workspace[data-pane="detail"] .inspector, .workspace[data-pane="lists"] .library { display: flex; position: static; width: 100%; box-shadow: none; }
+.library-back, .detail-back { position: absolute; inset-inline-start: 10px; }
+@media (width < 700px) {
+  .workspace.show-primary .library-back { display: inline-flex; }
   .workspace[data-pane="detail"] .detail-retry:not(:empty) { display: flex !important; }
-  .detail-back { display: inline-flex; position: absolute; inset-inline-start: 10px; }
-  .current-list { margin: 8px 20px 14px; font-size: 34px; }
+  .current-list { margin: 8px 16px 8px; font-size: 34px; }
+  .task-row { padding-inline-start: 16px; }
+  .task-button { padding-inline-start: 8px; }
+  .task-row::after { inset-inline-start: 108px; }
   .detail-surface { padding: 18px 16px; }
   .lists-surface { padding-top: 10px; }
   .smart-card { min-height: 77px; }
+}
+@media (width < 700px) and (height >= 700px) {
+  .composer { margin-block-end: max(0px, calc(20px - env(safe-area-inset-bottom))); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }

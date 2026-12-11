@@ -118,6 +118,54 @@ class BrowserChecks(unittest.TestCase):
                     self.assert_no_overflow()
                     self.capture(device + "-" + theme)
 
+    def test_reference_pane_and_completion_geometry(self):
+        for name, width, height in (
+            ("desktop", 1280, 900), ("ipad", 1032, 1352),
+            ("tablet", 834, 1210), ("iphone", 402, 815), ("landscape", 874, 402),
+        ):
+            for theme in ("light", "dark"):
+                with self.subTest(name=name, theme=theme):
+                    self.page.set_viewport_size(dict(width=width, height=height))
+                    self.page.emulate_media(color_scheme=theme)
+                    self.page.goto(self.url)
+                    control = self.page.get_by_test_id("todos-completion-1")
+                    expect(control).to_be_visible()
+                    target = control.bounding_box()
+                    ring = self.page.get_by_test_id("todos-completion-mark-1").bounding_box()
+                    self.assertEqual((target["width"], target["height"]), (44, 44))
+                    for axis, side in (("x", "width"), ("y", "height")):
+                        self.assertAlmostEqual(
+                            target[axis] + target[side] / 2,
+                            ring[axis] + ring[side] / 2,
+                            delta=1,
+                        )
+                    if width < 900:
+                        toggle = self.page.get_by_test_id("todos-show-lists")
+                        icon = toggle.locator('[part="image"]')
+                        target = toggle.bounding_box()
+                        glyph = icon.bounding_box()
+                        self.assertAlmostEqual(target["width"], 44, delta=1)
+                        self.assertAlmostEqual(target["height"], 44, delta=1)
+                        for axis, side in (("x", "width"), ("y", "height")):
+                            self.assertAlmostEqual(
+                                target[axis] + target[side] / 2,
+                                glyph[axis] + glyph[side] / 2,
+                                delta=2,
+                            )
+                    if width >= 700:
+                        self.activate(self.page.get_by_test_id("todos-open-2"))
+                        expect(self.textbox("Title")).to_have_value(REVIEW)
+                    if name == "ipad":
+                        library = self.page.get_by_test_id("todos-library").bounding_box()
+                        board = self.page.get_by_test_id("todos-list").bounding_box()
+                        self.assertAlmostEqual(library["width"], 270, delta=1)
+                        self.assertAlmostEqual(board["width"], 390, delta=1)
+                    elif name == "tablet":
+                        board = self.page.get_by_test_id("todos-list").bounding_box()
+                        self.assertAlmostEqual(board["width"], 317, delta=1)
+                    self.assert_no_overflow()
+                    self.capture(f"reference-{name}-{theme}")
+
     def test_layout_breakpoints(self):
         self.open()
         self.row(REVIEW).click()

@@ -8,7 +8,7 @@ const smart = [
   ["completed", "Completed", "checkmark.circle", "green"],
 ];
 const colourNames = ["blue", "red", "orange", "yellow", "green", "purple", "brown"];
-const compact = matchMedia("(max-width:699px)");
+const compact = matchMedia("(width < 700px)");
 const wide = matchMedia("(min-width:900px)");
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -109,6 +109,8 @@ function showPane(next) {
   updatePanes();
 }
 function updatePanes() {
+  workspace.classList.toggle("show-primary", pane === "lists");
+  workspace.classList.toggle("show-detail", pane === "detail");
   one(".library").inert = !wide.matches && pane !== "lists";
   one(".todos").inert = compact.matches ? pane !== "board" : !wide.matches && pane === "lists";
   one(".inspector").inert = compact.matches && pane !== "detail" || !wide.matches && pane === "lists";
@@ -177,7 +179,7 @@ function renderUndo() {
 }
 function listButton(key, name, symbol, colour, smartList) {
   const count = currentTodos(key).length;
-  return `<button class="${smartList ? "smart-card" : "personal-list"}" data-scope="${key}" aria-label="${escapeText(name)}"
+  return `<button class="${smartList ? "smart-card" : "ui-list-row ui-list-row--sidebar personal-list"}" data-scope="${key}" aria-label="${escapeText(name)}"
     aria-current="${scope === key}" aria-describedby="count-${key}" style="${colourStyle(colour)}">
     <span class="scope-icon">${icon(symbol, smartList ? 17 : 14)}</span>
     <span class="scope-name">${escapeText(name)}</span><span class="count" id="count-${key}">${count}</span></button>`;
@@ -193,10 +195,10 @@ function todoHTML(todo) {
   const showList = smart.some(([key]) => key === scope);
   const dueLabel = todo.due ? labelFor(todo.due) : "";
   const flags = [list?.name, overdue && "Overdue", dueLabel, todo.flagged && "flagged", todo.completed && "completed"].filter(Boolean);
-  return `<li class="task-row" data-selected="${selected === todo.id}">
-    <button class="todo-check" data-toggle="${todo.id}" role="checkbox" aria-checked="${Boolean(todo.completed)}"
-      aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(title)}"><span class="check-ring">${todo.completed ? icon("checkmark",13) : ""}</span></button>
-    <button class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}" aria-current="${selected === todo.id}" aria-label="${escapeText([title,...flags].join(", "))}">
+  return `<li class="task-row" data-testid="todos-row-${todo.id}" data-selected="${selected === todo.id}">
+    <button class="todo-check" data-testid="todos-completion-${todo.id}" data-toggle="${todo.id}" role="checkbox" aria-checked="${Boolean(todo.completed)}"
+      aria-label="${todo.completed ? "Restore" : "Complete"} ${escapeText(title)}"><span class="check-ring" data-testid="todos-completion-mark-${todo.id}">${todo.completed ? icon("checkmark",13) : ""}</span></button>
+    <button data-testid="todos-open-${todo.id}" class="task-button ${todo.completed ? "done" : ""}" data-todo="${todo.id}" aria-current="${selected === todo.id}" aria-label="${escapeText([title,...flags].join(", "))}">
       <span class="task-content"><span class="task-title">${escapeText(title)}</span>
         ${showList && list ? `<span class="meta">${escapeText(list.name)}</span>` : ""}
         ${dueLabel ? `<span class="meta date ${overdue ? "overdue" : ""}">${icon(overdue ? "clock" : "calendar",13)} ${escapeText(dueLabel)}</span>` : ""}

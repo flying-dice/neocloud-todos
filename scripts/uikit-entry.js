@@ -1,3 +1,7 @@
+import 'uikit-lit/styles/fleet-toolbar';
+import 'uikit-lit/styles/fleet-workspace';
+import 'uikit-lit/styles/fleet-list';
+import 'uikit-lit/styles/fleet-dialog';
 // These upstream modules register their custom elements when evaluated.
 import '../node_modules/uikit-lit/dist/foundation/system-fonts.js';
 import '../node_modules/uikit-lit/dist/components/templates/window.js';

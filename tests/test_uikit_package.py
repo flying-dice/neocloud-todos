@@ -19,8 +19,12 @@ class UIKitPackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             with tarfile.open(package(APP, "v0.0.0-test", Path(output))) as archive:
                 js = archive.extractfile("public/uikit.js").read()
+                styles = archive.extractfile("public/uikit.css").read()
                 notices = archive.extractfile("public/uikit-notices.txt").read().decode()
                 self.assertEqual(js, (APP / "public/uikit.js").read_bytes())
+                self.assertEqual(styles, (APP / "public/uikit.css").read_bytes())
+                for selector in (b".ui-workspace", b".ui-toolbar-icon", b".ui-list-row"):
+                    self.assertIn(selector, styles)
                 # The source-deployment path accepts 8 MiB of UTF-8 modules and public files.
                 files = [f for f in archive.getmembers() if f.isfile()]
                 self.assertLessEqual(sum(f.size for f in files), 8 * 1024 * 1024)
