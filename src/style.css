@@ -4,11 +4,12 @@
 /* The card's dividers at 1032: Lists 270 and Today 390 wide, the prototype's min(270, 27 %) and min(390, 38 %) */
 .ui-workspace { --ui-workspace-primary-width: min(270px, 27vw); --ui-workspace-list-width: min(390px, 38vw); }
 
-/* Lists: the smart lists two to a row 8 apart, My Lists 24 below them, all 16 in; the open smart list's wash is the card's 17 % */
-.lists { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 16px; }
-.smart-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; --ui-list-selection: color-mix(in srgb, var(--ui-tint) 17%, transparent); }
-/* A smart list: its glyph with the count at the trailing edge, over its name, 10 in */
-.smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 9px 4px; padding: 10px; }
+/* Lists: the smart lists 20 under the bar, two to a row 8 apart and 10 down, My Lists 24 below them, all 16 in;
+   the open smart list's wash is the card's 17 % */
+.lists { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 20px 16px 16px; }
+.smart-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; --ui-list-selection: color-mix(in srgb, var(--ui-tint) 17%, transparent); }
+/* A smart list, 66 tall: its glyph with the count at the trailing edge 6 down, over its name, 10 in */
+.smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 9px 4px; padding: 6px 10px 9px; }
 .smart .count { font: var(--fleet-font-headline); font-variant-numeric: tabular-nums; }
 .smart .ui-list-title { grid-column: 1 / -1; font: var(--fleet-font-subheadline-bold); }
 /* My Lists: body-size rows with the list glyph 8 in */
@@ -17,14 +18,13 @@
 /* The panes' feet: New List, Undo Delete and the composer, 16 in on the card's bar fill (the canvas) */
 .pane-foot { padding: 4px 16px; background: var(--ui-workspace-plain-fill); }
 .undo:has(button), .capture { display: flex; align-items: center; gap: 8px; }
-.capture ui-text-field { flex: 1; }
+/* The New todo field: drawn 35 tall on the iPhone card and 32 on the iPad's, each in a 44 pt target */
+.capture ui-text-field { flex: 1; --ui-text-field-height: 35px; }
 
-/* Todos: three-line rows 88 tall with their text 68 in past the completion target, centred 16 in;
-   separators from 108 (under the day's text) to 16 short of the trailing edge */
-.todos { --ui-list-separator-inset: 108px; --ui-list-separator-inset-end: 16px; }
-.task { position: relative; }
-.task > .ui-list-row:not(.check) { padding-block: 12px; padding-inline: 68px 16px; }
-.check { position: absolute; z-index: 1; top: 50%; inset-inline-start: 16px; translate: 0 -50%; width: 44px; height: 44px; padding: 0; justify-content: center; }
+/* Todos: the Kit task rows (12 x 16, the completion target 16 in, the text 68 in); separators, and the hairlines over the
+   first row and under the last, from 108 to 16 short of the trailing edge; the due day in the list Label's 24 pt glyph
+   column with its words 16 after it, at 108 under the separators' start */
+.todos { --ui-list-separator-inset: 108px; --ui-list-separator-inset-end: 16px; --ui-list-footnote-glyph-width: 24px; --ui-list-footnote-gap: 16px; }
 /* Changes didn't save: Retry at the trailing edge above the rows */
 .retry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 16px; }
 
@@ -32,6 +32,15 @@
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 36px; padding: 48px 18px 24px; --ui-list-island-radius: 24px; }
 .field { flex: 1; min-width: 0; }
 .notes { min-height: 72px; }
+
+/* iPad and desktop: the card's 60 pt bars (their titles centred 30 down), the Today title's 55 pt row over the list's
+   first hairline at 115, the field drawn 32 tall, and the Todo islands from 97 */
+@media (width >= 700px) {
+  .ui-workspace { --ui-title-bar-height: 60px; }
+  .large-title { --ui-title-bar-height: 55px; }
+  .capture ui-text-field { --ui-text-field-height: 32px; }
+  .detail { padding-top: 37px; }
+}
 
 /* Due Day: Clear Date at the leading edge; in a 360 window the calendar's seven 44 pt columns fit with 8 pt sheet insets */
 .ui-sheet-actions .leading { margin-inline-end: auto; }

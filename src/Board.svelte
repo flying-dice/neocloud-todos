@@ -27,7 +27,7 @@
       </div>
     {/if}
   </header>
-  <header class="ui-title-bar">
+  <header class="ui-title-bar large-title">
     <h1 id="board-title" class="ui-title-bar-title" tabindex="-1">{title()}</h1>
   </header>
   {#if app.failure && app.received}
@@ -47,13 +47,14 @@
         <ui-content-unavailable-view layout="compact" configuration="loading" text="Loading" role="status"></ui-content-unavailable-view>
       {/if}
     {:else if todos.length}
-      <ul class="ui-list ui-list--grouped-media todos" aria-labelledby="board-title">
+      <ul class="ui-list ui-list--grouped-media ui-list--separator-above todos" class:ui-list--separator-below={app.compact}
+        aria-labelledby="board-title">
         {#each todos as todo (todo.id)}
           {@const list = listFor(todo.list)}
           {@const overdue = !todo.completed && !!todo.due && todo.due < app.day}
           {@const due = todo.due ? labelFor(todo.due) : ''}
-          <li class="task" data-testid={'todos-row-' + todo.id}>
-            <button class="ui-list-row check" type="button" role="checkbox" aria-checked={!!todo.completed}
+          <li class="ui-list-task" data-testid={'todos-row-' + todo.id}>
+            <button class="ui-list-task-check" type="button" role="checkbox" aria-checked={!!todo.completed}
               aria-label={(todo.completed ? 'Restore ' : 'Complete ') + todo.title} disabled={!!app.toggling[todo.id]}
               data-testid={'todos-completion-' + todo.id} onclick={() => toggle(todo)}>
               <ui-image-view image={todo.completed ? 'checkmark.circle.fill' : 'circle'} point-size="22" tint-color="tint"
@@ -67,12 +68,12 @@
                 {#if due}
                   {#if overdue}
                     <span class="ui-list-footnote ui-list-state" data-tone="red">
-                      <ui-image-view image="clock.badge.exclamationmark" point-size="15" tint-color="currentColor" aria-hidden="true"></ui-image-view>
+                      <ui-image-view image="clock.badge.exclamationmark" point-size="22" tint-color="currentColor" aria-hidden="true"></ui-image-view>
                       <span>{due}</span>
                     </span>
                   {:else}
                     <span class="ui-list-footnote ui-list-secondary">
-                      <ui-image-view image="calendar" point-size="15" tint-color="currentColor" aria-hidden="true"></ui-image-view>
+                      <ui-image-view image="calendar" point-size="17" tint-color="currentColor" aria-hidden="true"></ui-image-view>
                       <span>{due}</span>
                     </span>
                   {/if}
