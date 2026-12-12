@@ -7,6 +7,7 @@ import '../node_modules/uikit-lit/dist/foundation/system-fonts.js';
 import '../node_modules/uikit-lit/dist/components/templates/window.js';
 import '../node_modules/uikit-lit/dist/components/atoms/button.js';
 import '../node_modules/uikit-lit/dist/components/atoms/image-view.js';
+import '../node_modules/uikit-lit/dist/components/atoms/label.js';
 import '../node_modules/uikit-lit/dist/components/atoms/switch.js';
 import '../node_modules/uikit-lit/dist/components/atoms/text-field.js';
 import '../node_modules/uikit-lit/dist/components/atoms/text-view.js';

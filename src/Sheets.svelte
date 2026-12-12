@@ -28,7 +28,7 @@
   });
 </script>
 
-<dialog bind:this={dialogs.due} class="ui-sheet" aria-labelledby="due-title" data-testid="todos-due-sheet" oncancel={cancelled}>
+<dialog bind:this={dialogs.due} class="ui-sheet due-sheet" aria-labelledby="due-title" data-testid="todos-due-sheet" oncancel={cancelled}>
   {#if sheet?.kind === 'due'}
     <h2 id="due-title">Due Day</h2>
     <div class="ui-action-bar">

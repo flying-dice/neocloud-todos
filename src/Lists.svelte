@@ -1,6 +1,7 @@
 <script>
   import { listTint, smart } from './board.js';
   import { app, goBack, newList, rows, selectScope } from './todos.svelte.js';
+
 </script>
 
 <nav id="todos-lists" class="ui-workspace-primary ui-workspace-pane ui-workspace-pane--plain" aria-labelledby="lists-title" data-testid="todos-library"
@@ -18,8 +19,8 @@
           <button class="ui-list-row ui-list-row--card smart" type="button" aria-current={app.scope === view.key} aria-label={view.name}
             aria-describedby={'count-' + view.key} data-scope={view.key} onclick={() => selectScope(view.key)}>
             <ui-image-view image={view.symbol} point-size="17" tint-color={view.tint} aria-hidden="true"></ui-image-view>
-            <span class="count" id={'count-' + view.key}>{count}</span>
-            <span class="ui-list-title">{view.name}</span>
+            <ui-label class="count" font="headline" id={'count-' + view.key}>{count}</ui-label>
+            <ui-label class="ui-list-title" font="subheadline.emphasized">{view.name}</ui-label>
           </button>
         </li>
       {/each}

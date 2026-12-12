@@ -1,22 +1,23 @@
 /* What the approved Todos card has of its own (neocloud-apps/design/2026-12-03-migration-review/01-todos.png).
    The accent is the window's tint-color (App.svelte); everything else is the kit's. */
 
-/* The card's dividers at 1032: Lists 270 and Today 390 wide, the prototype's min(270, 27 %) and min(390, 38 %) */
-.ui-workspace { --ui-workspace-primary-width: min(270px, 27vw); --ui-workspace-list-width: min(390px, 38vw); }
+/* The card's dividers at 1032: Lists 270 and Today 390 wide, scaling with the window (product owner, 13 December) */
+.ui-workspace { --ui-workspace-primary-width: calc(100vw * 270 / 1032); --ui-workspace-list-width: calc(100vw * 390 / 1032); }
 
 /* Lists: the smart lists 20 under the bar, two to a row 8 apart and 10 down, My Lists 24 below them, all 16 in;
    the open smart list's wash is the card's 17 % */
 .lists { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 20px 16px 16px; }
 .smart-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; --ui-list-selection: color-mix(in srgb, var(--ui-tint) 17%, transparent); }
-/* A smart list, 66 tall: its glyph with the count at the trailing edge 6 down, over its name, 10 in */
-.smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 9px 4px; padding: 6px 10px 9px; }
-.smart .count { font: var(--fleet-font-headline); font-variant-numeric: tabular-nums; }
-.smart .ui-list-title { grid-column: 1 / -1; font: var(--fleet-font-subheadline-bold); }
+/* A smart list, 66 tall: its glyph with the count (Headline) at the trailing edge 6 down, over its name (Subheadline
+   emphasized), 10 in; the type is the Kit label's text style (Lists.svelte) */
+.smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 8.5px 4px; padding: 5.5px 10px 9px; }
+.smart .ui-list-title { grid-column: 1 / -1; }
 /* My Lists: body-size rows with the list glyph 8 in */
 .ui-workspace-primary { --ui-list-sidebar-font-size: 17px; --ui-list-sidebar-row-padding: 7px 8px; }
 
-/* The panes' feet: New List, Undo Delete over the composer, 16 in on the card's bar fill (the canvas) */
-.ui-workspace { --ui-workspace-pane-foot-padding: 4px 16px; --ui-workspace-pane-foot-fill: var(--ui-workspace-plain-fill); }
+/* The panes' feet: New List, Undo Delete over the composer, 16 in on the card's 43 pt bar in its fill (the canvas) */
+.ui-workspace { --ui-workspace-pane-foot-padding: 4px 16px; --ui-workspace-pane-foot-height: 43px;
+  --ui-workspace-pane-foot-fill: var(--ui-workspace-plain-fill); }
 .composer { flex-direction: column; align-items: stretch; gap: 0; }
 .undo:has(button), .capture { display: flex; align-items: center; gap: 8px; }
 /* The New todo field: drawn 35 tall on the iPhone card and 32 on the iPad's, each in a 44 pt target */
@@ -29,10 +30,15 @@
 /* Changes didn't save: Retry at the trailing edge above the rows */
 .retry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 16px; }
 
-/* Todo: the card's round islands 18 in and 36 apart, below the bar as on the card, their rows 52 tall; Notes at least
-   three lines tall */
-.ui-workspace-detail { --ui-detail-stack-gap: 36px; --ui-detail-stack-padding: 48px 18px 24px; --ui-list-island-radius: 24px;
-  --ui-list-inset-grouped-row-min-height: 52px; }
+/* Todo: the card's round islands 18 in and 36 apart, below the bar as on the card, their rows 52 tall; the Notes field at
+   least three lines tall */
+.ui-workspace-detail { --ui-detail-stack-gap: 36px; --ui-detail-inset: 18px; --ui-detail-stack-padding-top: 48px;
+  --ui-list-island-radius: 24px; --ui-list-inset-grouped-row-min-height: 52px; }
+/* The title's island 51 tall (the Notes and Due islands' rows keep the Kit's 10 pt padding); Notes' heading 20 in, in line
+   with the islands' text, 27 under the title's island and 11 over its own; the Due row 60 tall, Flagged and List 52 */
+.title-section { --ui-list-inset-grouped-row-padding: 6.5px 16px; }
+.notes-section { --ui-section-gap: 11px; --ui-section-header-inset: 20px; margin-block-start: -9px; }
+.due { --ui-list-inset-grouped-row-min-height: 60px; }
 .field { flex: 1; min-width: 0; }
 .notes { min-height: 72px; }
 
@@ -42,9 +48,9 @@
   .lists { padding-top: 24px; }
   .large-title { --ui-title-bar-height: 58px; }
   .capture ui-text-field { --ui-text-field-height: 32px; }
-  .ui-workspace-detail { --ui-detail-stack-padding: 41px 18px 24px; }
+  .ui-workspace-detail { --ui-detail-stack-padding-top: 41px; }
 }
 
 /* Due Day: Clear Date at the leading edge; in a 360 window the calendar's seven 44 pt columns fit with 8 pt sheet insets */
 .ui-sheet-actions .leading { margin-inline-end: auto; }
-@media (width < 380px) { .ui-sheet:has(ui-date-picker[touch-targets]) { padding-inline: 8px; } }
+@media (width < 380px) { .due-sheet { --ui-sheet-padding: 8px; } }

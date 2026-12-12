@@ -186,8 +186,9 @@ class BrowserChecks(unittest.TestCase):
                         tile = self.scope("Scheduled").evaluate("e => getComputedStyle(e).backgroundColor")
                         self.assertEqual(tile, surface("todos-workspace"))
                     elif name == "tablet":
+                        # The card's 390 of 1032, scaled to the window (product owner, 13 December).
                         board = self.page.get_by_test_id("todos-list").bounding_box()
-                        self.assertAlmostEqual(board["width"], 317, delta=1)
+                        self.assertAlmostEqual(board["width"], width * 390 / 1032, delta=1)
                     self.assert_no_overflow()
                     self.capture(f"reference-{name}-{theme}")
 

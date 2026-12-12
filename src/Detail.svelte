@@ -27,7 +27,7 @@
         secondary-text="Choose a todo to see its details."></ui-content-unavailable-view>
     {:else}
       {#key todo.id}
-        <section class="ui-section" aria-label="Title">
+        <section class="ui-section title-section" aria-label="Title">
           <ul class="ui-list ui-list--inset-grouped">
             <li class="ui-list-row">
               <ui-text-view class="field" font="headline" scroll-enabled="false" accessibility-label="Title" text={data.title}
@@ -39,7 +39,7 @@
             <p class="ui-section-footer ui-section-footer--error" role="alert">{errors.title || 'A todo needs a title.'}</p>
           {/if}
         </section>
-        <section class="ui-section" aria-labelledby="notes-title">
+        <section class="ui-section notes-section" aria-labelledby="notes-title">
           <h3 id="notes-title" class="ui-section-header ui-list-secondary">Notes</h3>
           <ul class="ui-list ui-list--inset-grouped">
             <li class="ui-list-row">
@@ -51,7 +51,7 @@
         </section>
         <section class="ui-section" aria-label="Due, flag and list">
           <ul class="ui-list ui-list--inset-grouped">
-            <li>
+            <li class="due">
               <button class="ui-list-row" type="button" aria-label={'Due, ' + (overdue ? 'overdue ' : '') + labelFor(data.due)}
                 data-testid="todos-edit-due" onclick={showDue}>
                 <span class="ui-list-content">Due</span>
