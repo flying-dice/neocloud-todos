@@ -62,7 +62,8 @@ class BrowserChecks(unittest.TestCase):
         self.assertTrue(response.ok)
         expect(self.page).to_have_url(self.url + query_and_fragment)
         expect(self.page.get_by_test_id("todos-open-2")).to_be_visible()
-        self.assertTrue({self.url + name for name in ("uikit.css", "todos.css", "todos.js")} <= served_assets)
+        assets = {urlsplit(url).path.rsplit("/", 1)[-1] for url in served_assets if "/assets/" in url}
+        self.assertTrue(any(name.endswith(".js") for name in assets) and any(name.endswith(".css") for name in assets), served_assets)
         mount = urlsplit(self.url).path
         self.assertEqual(request_paths[0], mount.rstrip("/"))
         self.assertTrue(all(path.startswith(mount) for path in request_paths[1:]), request_paths)
@@ -177,6 +178,13 @@ class BrowserChecks(unittest.TestCase):
                         board = self.page.get_by_test_id("todos-list").bounding_box()
                         self.assertAlmostEqual(library["width"], 270, delta=1)
                         self.assertAlmostEqual(board["width"], 390, delta=1)
+                        # The card's Lists and Today panes share the plain surface beside the grouped Todo pane,
+                        # and the smart lists sit on the canvas fill.
+                        surface = lambda test_id: self.page.get_by_test_id(test_id).evaluate("e => getComputedStyle(e).backgroundColor")
+                        self.assertEqual(surface("todos-library"), surface("todos-list"))
+                        self.assertNotEqual(surface("todos-workspace"), surface("todos-list"))
+                        tile = self.scope("Scheduled").evaluate("e => getComputedStyle(e).backgroundColor")
+                        self.assertEqual(tile, surface("todos-workspace"))
                     elif name == "tablet":
                         board = self.page.get_by_test_id("todos-list").bounding_box()
                         self.assertAlmostEqual(board["width"], 317, delta=1)
@@ -346,6 +354,17 @@ class BrowserChecks(unittest.TestCase):
                 expect(last_day).to_have_attribute("aria-selected", "true")
                 if width == 360:
                     self.capture(f"calendar-{width}x{height}-end")
+                    # Save sits below the calendar in the scrolled sheet and stores the chosen day.
+                    save = self.page.get_by_role("dialog").get_by_role("button", name="Save", exact=True)
+                    save.scroll_into_view_if_needed()
+                    box = save.bounding_box()
+                    self.assertGreaterEqual(box["height"], 34)
+                    # Let the follow-up board read finish before the next viewport navigates away.
+                    with self.board_request("GET", "board"), self.board_request("PUT", "todos/2", due="2026-12-31"):
+                        self.activate(save)
+                    expect(self.textbox("New todo")).to_be_visible()
+                    self.assertEqual(self.board.todos[1]["due"], "2026-12-31")
+                    self.board.todos[1]["due"] = TODAY
 
     def test_edit_draft_flag_and_due_day(self):
         self.open("iphone")

@@ -1,6 +1,6 @@
 # Todos browser acceptance
 
-Run the production assets in a clean browser context. The suite serves the app at
+Run the production assets in a clean browser context. Build them first with `npm run build`, which writes `app/public`. The suite serves the app at
 `/apps/todos/` and exercises it through browser controls. Each test gets its own
 HTTP board fixture. The sample lists and todos match
 [the SwiftUI prototype](../../requirements/prototype/TodosOS27.swift) on 3 December 2026.

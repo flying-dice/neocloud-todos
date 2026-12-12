@@ -11,9 +11,10 @@ In the NeoCloud catalog select GitHub, use `flying-dice/neocloud-todos` and sele
   <img src="requirements/designs/images/todos-fleet-ipad-11-dark.png" width="38%" alt="Todos on an 11-inch iPad in dark mode with Today and Details open">
 </p>
 
-The release includes its UI assets. To rebuild them from the pinned kit, run `npm ci --ignore-scripts` followed by `npm run build:ui`. The [browser checks](tests/browser/README.md) cover navigation and editing in Chromium and WebKit.
+The window is a Svelte app on the shared Fleet UI Kit. Build it into `app/public` with `npm ci --ignore-scripts` followed by `npm run build` before testing or packaging; the release carries the built assets. The [browser checks](tests/browser/README.md) cover navigation and editing in Chromium and WebKit.
 
 ```sh
+npm ci --ignore-scripts && npm run build
 python3 -I scripts/check_links.py requirements
 python3 -m unittest discover -s tests
 python3 scripts/package_release.py v0.0.0-dev dist

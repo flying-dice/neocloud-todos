@@ -1,0 +1,38 @@
+/* What the approved Todos card has of its own (neocloud-apps/design/2026-12-03-migration-review/01-todos.png).
+   The accent is the window's tint-color (App.svelte); everything else is the kit's. */
+
+/* The card's dividers at 1032: Lists 270 and Today 390 wide, the prototype's min(270, 27 %) and min(390, 38 %) */
+.ui-workspace { --ui-workspace-primary-width: min(270px, 27vw); --ui-workspace-list-width: min(390px, 38vw); }
+
+/* Lists: the smart lists two to a row 8 apart, My Lists 24 below them, all 16 in; the open smart list's wash is the card's 17 % */
+.lists { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 16px; }
+.smart-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; --ui-list-selection: color-mix(in srgb, var(--ui-tint) 17%, transparent); }
+/* A smart list: its glyph with the count at the trailing edge, over its name, 10 in */
+.smart { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 9px 4px; padding: 10px; }
+.smart .count { font: var(--fleet-font-headline); font-variant-numeric: tabular-nums; }
+.smart .ui-list-title { grid-column: 1 / -1; font: var(--fleet-font-subheadline-bold); }
+/* My Lists: body-size rows with the list glyph 8 in */
+.ui-workspace-primary { --ui-list-sidebar-font-size: 17px; --ui-list-sidebar-row-padding: 7px 8px; }
+
+/* The panes' feet: New List, Undo Delete and the composer, 16 in on the card's bar fill (the canvas) */
+.pane-foot { padding: 4px 16px; background: var(--ui-workspace-plain-fill); }
+.undo:has(button), .capture { display: flex; align-items: center; gap: 8px; }
+.capture ui-text-field { flex: 1; }
+
+/* Todos: three-line rows 88 tall with their text 68 in past the completion target, centred 16 in;
+   separators from 108 (under the day's text) to 16 short of the trailing edge */
+.todos { --ui-list-separator-inset: 108px; --ui-list-separator-inset-end: 16px; }
+.task { position: relative; }
+.task > .ui-list-row:not(.check) { padding-block: 12px; padding-inline: 68px 16px; }
+.check { position: absolute; z-index: 1; top: 50%; inset-inline-start: 16px; translate: 0 -50%; width: 44px; height: 44px; padding: 0; justify-content: center; }
+/* Changes didn't save: Retry at the trailing edge above the rows */
+.retry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 16px; }
+
+/* Todo: the card's round islands 18 in and 36 apart, below the bar as on the card; Notes at least three lines tall */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 36px; padding: 48px 18px 24px; --ui-list-island-radius: 24px; }
+.field { flex: 1; min-width: 0; }
+.notes { min-height: 72px; }
+
+/* Due Day: Clear Date at the leading edge; in a 360 window the calendar's seven 44 pt columns fit with 8 pt sheet insets */
+.ui-sheet-actions .leading { margin-inline-end: auto; }
+@media (width < 380px) { .ui-sheet:has(ui-date-picker[touch-targets]) { padding-inline: 8px; } }
