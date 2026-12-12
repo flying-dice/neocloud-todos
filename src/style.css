@@ -15,8 +15,9 @@
 /* My Lists: body-size rows with the list glyph 8 in */
 .ui-workspace-primary { --ui-list-sidebar-font-size: 17px; --ui-list-sidebar-row-padding: 7px 8px; }
 
-/* The panes' feet: New List, Undo Delete and the composer, 16 in on the card's bar fill (the canvas) */
-.pane-foot { padding: 4px 16px; background: var(--ui-workspace-plain-fill); }
+/* The panes' feet: New List, Undo Delete over the composer, 16 in on the card's bar fill (the canvas) */
+.ui-workspace { --ui-workspace-pane-foot-padding: 4px 16px; --ui-workspace-pane-foot-fill: var(--ui-workspace-plain-fill); }
+.composer { flex-direction: column; align-items: stretch; gap: 0; }
 .undo:has(button), .capture { display: flex; align-items: center; gap: 8px; }
 /* The New todo field: drawn 35 tall on the iPhone card and 32 on the iPad's, each in a 44 pt target */
 .capture ui-text-field { flex: 1; --ui-text-field-height: 35px; }
@@ -28,18 +29,20 @@
 /* Changes didn't save: Retry at the trailing edge above the rows */
 .retry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 16px; }
 
-/* Todo: the card's round islands 18 in and 36 apart, below the bar as on the card; Notes at least three lines tall */
-.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 36px; padding: 48px 18px 24px; --ui-list-island-radius: 24px; }
+/* Todo: the card's round islands 18 in and 36 apart, below the bar as on the card, their rows 52 tall; Notes at least
+   three lines tall */
+.ui-workspace-detail { --ui-detail-stack-gap: 36px; --ui-detail-stack-padding: 48px 18px 24px; --ui-list-island-radius: 24px;
+  --ui-list-inset-grouped-row-min-height: 52px; }
 .field { flex: 1; min-width: 0; }
 .notes { min-height: 72px; }
 
-/* iPad and desktop: the card's 60 pt bars (their titles centred 30 down), the Today title's 55 pt row over the list's
-   first hairline at 115, the field drawn 32 tall, and the Todo islands from 97 */
+/* iPad and desktop under the Kit's 56 pt bars: the smart lists 24 under the bar, the Today title's row 58 tall so the
+   list's first hairline stays at the card's 114, the field drawn 32 tall, and the Todo islands from 97 */
 @media (width >= 700px) {
-  .ui-workspace { --ui-title-bar-height: 60px; }
-  .large-title { --ui-title-bar-height: 55px; }
+  .lists { padding-top: 24px; }
+  .large-title { --ui-title-bar-height: 58px; }
   .capture ui-text-field { --ui-text-field-height: 32px; }
-  .detail { padding-top: 37px; }
+  .ui-workspace-detail { --ui-detail-stack-padding: 41px 18px 24px; }
 }
 
 /* Due Day: Clear Date at the leading edge; in a 360 window the calendar's seven 44 pt columns fit with 8 pt sheet insets */

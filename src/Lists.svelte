@@ -41,7 +41,7 @@
       </ul>
     </section>
   </div>
-  <footer class="pane-foot">
+  <footer class="ui-workspace-pane-foot">
     <button class="ui-toolbar-back ui-toolbar-back--footnote" type="button" onclick={newList}>
       <ui-image-view image="plus.circle" point-size="15" tint-color="currentColor" aria-hidden="true"></ui-image-view>
       <span>New List</span>

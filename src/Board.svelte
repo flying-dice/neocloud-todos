@@ -96,7 +96,7 @@
     {/if}
   </div>
   {#if app.undo || canCompose()}
-    <footer class="pane-foot composer">
+    <footer class="ui-workspace-pane-foot composer">
       <div id="undo" class="undo" role="status">
         {#if app.undo}
           <span class="ui-list-content">Todo deleted</span>

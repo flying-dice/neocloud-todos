@@ -21,7 +21,7 @@
       <button class="ui-toolbar-back" type="button" onclick={retry}>Retry</button>
     </p>
   {/if}
-  <div class="ui-workspace-scroll detail">
+  <div class="ui-workspace-scroll ui-detail-stack">
     {#if !todo}
       <ui-content-unavailable-view layout="compact" heading-level="2" image="checklist" text="Select a Todo"
         secondary-text="Choose a todo to see its details."></ui-content-unavailable-view>
